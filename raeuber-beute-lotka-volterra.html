@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Füchse &amp; Hasen – Das Räuber-Beute-Spiel (Lotka-Volterra)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦊</text></svg>">
+<style>
+  :root {
+    --bg:#f3f6f0; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+    --hase:#b7791f; --fuchs:#dc2626; --eq:#7c3aed; --ok:#16a34a; --accent:#2563eb;
+    --wiese1:#a7d98b; --wiese2:#8cc56f; --radius:16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --line:#334155;
+            --hase:#f6ad55; --fuchs:#f87171; --eq:#a78bfa; --wiese1:#2f5d2a; --wiese2:#264d22; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+  a { color:var(--accent); }
+  header { max-width:1200px; margin:0 auto; padding:1rem 1.25rem .5rem; display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; align-items:center; justify-content:space-between; }
+  header h1 { font-size:clamp(1.4rem,3.5vw,2rem); margin:0; }
+  header .sub { color:var(--muted); margin:0; font-size:.95rem; }
+  .back { font-size:.9rem; text-decoration:none; }
+  .toggles { display:flex; gap:.75rem; flex-wrap:wrap; }
+  .seg { display:inline-flex; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:3px; }
+  .seg button { border:0; background:transparent; color:var(--text); padding:.4rem .9rem; border-radius:999px; font:inherit; font-size:.9rem; cursor:pointer; }
+  .seg button.on { background:var(--accent); color:#fff; }
+  main { max-width:1200px; margin:0 auto; padding:.5rem 1.25rem 2rem; display:grid; gap:1rem; grid-template-columns:minmax(0,1fr) 340px; }
+  @media (max-width:900px){ main { grid-template-columns:1fr; } }
+  .card { background:var(--card); border-radius:var(--radius); box-shadow:0 2px 8px rgba(0,0,0,.06); padding:1rem; }
+  .card h2 { margin:0 0 .6rem; font-size:1.1rem; }
+  .stage { position:relative; padding:0; overflow:hidden; }
+  #wiese { display:block; width:100%; height:300px; }
+  .counters { position:absolute; top:.6rem; left:.6rem; display:flex; gap:.5rem; flex-wrap:wrap; }
+  .pill { background:rgba(255,255,255,.88); color:#1f2937; border-radius:999px; padding:.25rem .7rem; font-weight:600; font-size:.95rem; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  .timer { position:absolute; top:.6rem; right:.6rem; }
+  .toast { position:absolute; left:50%; bottom:.8rem; transform:translateX(-50%) translateY(150%); background:rgba(17,24,39,.92); color:#fff; padding:.55rem 1rem; border-radius:12px; font-weight:600; transition:transform .3s ease; max-width:92%; text-align:center; }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+  .overlay { position:absolute; inset:0; background:rgba(15,23,42,.72); display:none; align-items:center; justify-content:center; padding:1rem; }
+  .overlay.show { display:flex; }
+  .overlay .box { background:var(--card); color:var(--text); border-radius:var(--radius); padding:1.2rem 1.4rem; max-width:440px; text-align:center; }
+  .overlay h3 { margin:.2rem 0 .5rem; font-size:1.4rem; }
+  .stars { font-size:2rem; letter-spacing:.2rem; }
+  canvas.chart { display:block; width:100%; height:220px; }
+  .legend { display:flex; gap:1rem; flex-wrap:wrap; font-size:.88rem; color:var(--muted); margin-top:.4rem; }
+  .legend span::before { content:""; display:inline-block; width:14px; height:3px; margin-right:.35rem; vertical-align:middle; background:var(--c); border-top:var(--dash,none); }
+  .row { display:flex; gap:1rem; flex-wrap:wrap; }
+  .row > .card { flex:1 1 300px; }
+  .btn { display:flex; align-items:center; gap:.6rem; width:100%; text-align:left; border:2px solid var(--line); background:var(--card); color:var(--text); border-radius:12px; padding:.6rem .8rem; margin:.35rem 0; font:inherit; cursor:pointer; position:relative; overflow:hidden; }
+  .btn:hover:not(:disabled) { border-color:var(--accent); }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .btn .ic { font-size:1.5rem; }
+  .btn small { display:block; color:var(--muted); font-size:.8rem; }
+  .btn .cd { position:absolute; left:0; bottom:0; height:4px; background:var(--accent); width:0; }
+  .primary { background:var(--accent); color:#fff; border:0; border-radius:12px; padding:.6rem 1rem; font:inherit; font-weight:600; cursor:pointer; }
+  .secondary { background:transparent; color:var(--text); border:2px solid var(--line); border-radius:12px; padding:.5rem .9rem; font:inherit; cursor:pointer; }
+  .levels { display:flex; gap:.4rem; margin-bottom:.6rem; }
+  .levels button { flex:1; border:2px solid var(--line); background:var(--card); color:var(--text); border-radius:10px; padding:.4rem; font:inherit; font-size:.85rem; cursor:pointer; }
+  .levels button.on { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 12%, var(--card)); }
+  .goal { font-size:.92rem; background:color-mix(in srgb, var(--ok) 10%, var(--card)); border-left:4px solid var(--ok); padding:.5rem .7rem; border-radius:8px; margin:.4rem 0 .6rem; }
+  .bar { height:10px; background:var(--line); border-radius:999px; overflow:hidden; margin:.3rem 0 .2rem; }
+  .bar > div { height:100%; width:0; background:var(--ok); transition:width .2s; }
+  label.sl { display:block; margin:.55rem 0; font-size:.9rem; }
+  label.sl .top { display:flex; justify-content:space-between; gap:.5rem; }
+  label.sl output { font-variant-numeric:tabular-nums; font-weight:600; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .stats { display:grid; grid-template-columns:auto auto auto; gap:.2rem .8rem; font-size:.9rem; font-variant-numeric:tabular-nums; }
+  .stats .h { color:var(--muted); font-size:.8rem; }
+  .hint { font-size:.85rem; color:var(--muted); }
+  .expert-only { display:none !important; }
+  body.expert .expert-only { display:revert !important; }
+  body.expert .simple-only { display:none !important; }
+  .hidden { display:none !important; }
+  .full { grid-column:1 / -1; }
+  .explain h3 { margin:1rem 0 .3rem; font-size:1.02rem; }
+  .explain p, .explain li { font-size:.95rem; }
+  .formula { font-family:"Cambria Math","Times New Roman",serif; font-size:1.15rem; background:color-mix(in srgb, var(--eq) 8%, var(--card)); padding:.6rem .9rem; border-radius:10px; overflow-x:auto; }
+  table.sym { border-collapse:collapse; font-size:.92rem; }
+  table.sym td { padding:.2rem .7rem .2rem 0; vertical-align:top; }
+  kbd { font-family:inherit; background:var(--line); border-radius:4px; padding:0 .3rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <a class="back" href="index.html">← Alle Lernspiele</a>
+    <h1>🦊 Füchse &amp; 🐇 Hasen</h1>
+    <p class="sub">Das Räuber-Beute-Spiel <span class="expert-only">· Lotka-Volterra-Modell</span></p>
+  </div>
+  <div class="toggles">
+    <div class="seg" role="tablist" aria-label="Modus">
+      <button id="tabGame" class="on">🎮 Spiel</button>
+      <button id="tabLab">🔬 Labor</button>
+    </div>
+    <div class="seg" aria-label="Schwierigkeit der Erklärungen">
+      <button id="lvlSimple" class="on">🙂 Einfach</button>
+      <button id="lvlExpert">🎓 Experte</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Linke Spalte: Wiese + Diagramme -->
+  <div>
+    <div class="card stage">
+      <canvas id="wiese"></canvas>
+      <div class="counters">
+        <span class="pill">🐇 <span id="cntH">0</span> Hasen</span>
+        <span class="pill">🦊 <span id="cntF">0</span> Füchse</span>
+      </div>
+      <div class="timer pill" id="timerPill">⏱ <span id="timer">0</span> s</div>
+      <div class="toast" id="toast"></div>
+      <div class="overlay" id="overlay">
+        <div class="box">
+          <div id="ovIcon" style="font-size:2.6rem"></div>
+          <h3 id="ovTitle"></h3>
+          <div class="stars" id="ovStars"></div>
+          <p id="ovText"></p>
+          <div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap">
+            <button class="primary" id="ovBtn">Nochmal</button>
+            <button class="secondary" id="ovNext">Nächstes Level →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:1rem">
+      <div class="card">
+        <h2>📈 Wie viele Tiere gibt es?</h2>
+        <canvas id="chart" class="chart"></canvas>
+        <div class="legend">
+          <span style="--c:var(--hase)">Hasen (Beute)</span>
+          <span style="--c:var(--fuchs)">Füchse (Räuber)</span>
+          <span class="expert-only" style="--c:transparent;--dash:2px dashed var(--eq)">Gleichgewicht</span>
+        </div>
+        <p class="hint simple-only">Schau genau hin: Erst gibt es viele Hasen – <b>danach</b> viele Füchse. Die Fuchs-Kurve läuft immer ein Stück hinterher.</p>
+      </div>
+      <div class="card expert-only">
+        <h2>🌀 Phasendiagramm</h2>
+        <canvas id="phase" class="chart"></canvas>
+        <p class="hint">Hasen (x-Achse) gegen Füchse (y-Achse). Ohne Störung läuft der Punkt immer wieder dieselbe geschlossene Bahn gegen den Uhrzeigersinn. ✕ = Gleichgewichtspunkt.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rechte Spalte: Steuerung -->
+  <aside>
+    <!-- SPIEL -->
+    <div class="card" id="panelGame">
+      <h2>🎮 Herausforderung</h2>
+      <div class="levels" id="levelBtns">
+        <button data-l="0" class="on">Level 1</button>
+        <button data-l="1">Level 2</button>
+        <button data-l="2">Level 3</button>
+      </div>
+      <div class="goal" id="goalText"></div>
+      <div id="calmBox" class="hidden">
+        <div class="hint">Ruhe-Zeit (beide nahe am Gleichgewicht):</div>
+        <div class="bar"><div id="calmBar"></div></div>
+      </div>
+      <div class="bar"><div id="timeBar" style="background:var(--accent)"></div></div>
+      <button class="primary" id="startBtn" style="width:100%;margin:.4rem 0 .6rem">▶ Start</button>
+
+      <div class="hint">Greif ein, damit keine Art ausstirbt:</div>
+      <button class="btn act" data-act="addH"><span class="ic">🐇</span><span>Hasen aussetzen<small>+15 Hasen</small></span><i class="cd"></i></button>
+      <button class="btn act" data-act="catchH"><span class="ic">🪤</span><span>Hasen umsiedeln<small>−30 % Hasen</small></span><i class="cd"></i></button>
+      <button class="btn act" data-act="feed"><span class="ic">🥕</span><span>Möhren verteilen<small>Hasen vermehren sich 6 s lang schneller</small></span><i class="cd"></i></button>
+      <button class="btn act" data-act="addF"><span class="ic">🦊</span><span>Füchse aussetzen<small>+3 Füchse</small></span><i class="cd"></i></button>
+      <button class="btn act" data-act="catchF"><span class="ic">🚚</span><span>Füchse umsiedeln<small>−30 % Füchse</small></span><i class="cd"></i></button>
+      <p class="hint">Eingriffe bisher: <b id="nActs">0</b> · Weniger Eingriffe = mehr Sterne ⭐</p>
+    </div>
+
+    <!-- LABOR -->
+    <div class="card hidden" id="panelLab">
+      <h2>🔬 Labor</h2>
+      <div style="display:flex;gap:.5rem;margin-bottom:.4rem">
+        <button class="primary" id="labPlay" style="flex:1">⏸ Pause</button>
+        <button class="secondary" id="labReset">↺ Neu</button>
+      </div>
+      <label class="sl"><span class="top"><span><span class="simple-only">Wie schnell bekommen Hasen Junge?</span><span class="expert-only">a – Vermehrungsrate Beute</span></span><output id="o_a"></output></span><input type="range" id="s_a" min="0.2" max="2" step="0.05" value="1"></label>
+      <label class="sl"><span class="top"><span><span class="simple-only">Wie gut fangen Füchse Hasen?</span><span class="expert-only">b – Fressrate (Begegnung → Beute gefressen)</span></span><output id="o_b"></output></span><input type="range" id="s_b" min="0.01" max="0.12" step="0.005" value="0.05"></label>
+      <label class="sl"><span class="top"><span><span class="simple-only">Wie schnell sterben Füchse ohne Futter?</span><span class="expert-only">c – Sterberate Räuber</span></span><output id="o_c"></output></span><input type="range" id="s_c" min="0.2" max="2" step="0.05" value="0.8"></label>
+      <label class="sl"><span class="top"><span><span class="simple-only">Wie viele Fuchs-Babys pro gefressenem Hasen?</span><span class="expert-only">d – Umwandlungsrate Beute → Räuber</span></span><output id="o_d"></output></span><input type="range" id="s_d" min="0.05" max="0.6" step="0.01" value="0.25"></label>
+      <label class="sl"><span class="top"><span>🐇 Hasen am Anfang <small class="hint">(ab ↺ Neu)</small></span><output id="o_x0"></output></span><input type="range" id="s_x0" min="5" max="200" step="1" value="40"></label>
+      <label class="sl"><span class="top"><span>🦊 Füchse am Anfang <small class="hint">(ab ↺ Neu)</small></span><output id="o_y0"></output></span><input type="range" id="s_y0" min="1" max="60" step="1" value="10"></label>
+      <label class="sl"><span class="top"><span>⏩ Tempo</span><output id="o_sp"></output></span><input type="range" id="s_sp" min="0.2" max="3" step="0.1" value="1"></label>
+      <button class="secondary" id="labCull" style="width:100%;margin-top:.3rem">⚡ Beide Arten um 50 % verringern</button>
+      <p class="hint">Probier's aus: Wer erholt sich schneller – Hasen oder Füchse?</p>
+
+      <div class="expert-only" style="margin-top:.8rem">
+        <div class="stats">
+          <span class="h"></span><span class="h">Ø gemessen</span><span class="h">Gleichgewicht</span>
+          <span>🐇 Hasen</span><span id="avgH">–</span><span id="eqH">–</span>
+          <span>🦊 Füchse</span><span id="avgF">–</span><span id="eqF">–</span>
+        </div>
+        <p class="hint">Die Mittelwerte nähern sich dem Gleichgewicht – das ist die 2. Lotka-Volterra-Regel. (Mittelwert wird bei Regler-Änderung zurückgesetzt.)</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1rem">
+      <p class="hint" style="margin:0">1 🐇 auf der Wiese = <span id="perIcon">2</span> Hasen · 1 🦊 = 1 Fuchs</p>
+    </div>
+  </aside>
+
+  <!-- Erklärung -->
+  <section class="card explain full">
+    <div class="simple-only">
+      <h2>🤔 Was passiert hier eigentlich?</h2>
+      <ol>
+        <li><b>Viele Hasen</b> → Die Füchse finden viel Futter und bekommen viele Junge.</li>
+        <li><b>Viele Füchse</b> → Sie fressen so viele Hasen, dass die Hasen weniger werden.</li>
+        <li><b>Wenige Hasen</b> → Die Füchse finden kaum noch Futter und werden auch weniger.</li>
+        <li><b>Wenige Füchse</b> → Die Hasen sind sicher und vermehren sich wieder stark. Und alles beginnt von vorne!</li>
+      </ol>
+      <p>So entsteht ein <b>Kreislauf</b>: Die Zahlen gehen immer auf und ab, wie Wellen. Die Füchse sind dabei immer etwas „zu spät dran“ – ihre Welle kommt nach der Hasen-Welle.</p>
+      <p>Tiere, die andere fressen, nennt man <b>Räuber</b> (hier: Füchse). Tiere, die gefressen werden, heißen <b>Beute</b> (hier: Hasen).</p>
+      <p class="hint">Schalte oben auf <b>🎓 Experte</b>, um die Mathematik dahinter zu sehen.</p>
+    </div>
+
+    <div class="expert-only">
+      <h2>🎓 Das Lotka-Volterra-Modell</h2>
+      <p>Alfred Lotka (1925) und Vito Volterra (1926) beschrieben unabhängig voneinander, wie sich eine Räuber- und eine Beutepopulation gegenseitig beeinflussen. Das Modell besteht aus zwei gekoppelten Differentialgleichungen – sie beschreiben, wie schnell sich die Anzahl der Tiere in jedem Moment ändert:</p>
+      <div class="formula">
+        dx/dt = a·x − b·x·y &nbsp;&nbsp;&nbsp;(Beute: Hasen)<br>
+        dy/dt = d·b·x·y − c·y &nbsp;&nbsp;(Räuber: Füchse)
+      </div>
+      <table class="sym" style="margin-top:.6rem">
+        <tr><td><b>x, y</b></td><td>Anzahl Beutetiere bzw. Räuber</td></tr>
+        <tr><td><b>a</b></td><td>Vermehrungsrate der Beute (wie schnell Hasen ohne Räuber zunehmen)</td></tr>
+        <tr><td><b>b</b></td><td>Fressrate: Anteil der Begegnungen (x·y), bei denen ein Hase gefressen wird</td></tr>
+        <tr><td><b>c</b></td><td>Sterberate der Räuber (ohne Nahrung sterben Füchse aus)</td></tr>
+        <tr><td><b>d</b></td><td>Umwandlungsrate: wie viel Fuchs-Nachwuchs aus gefressenen Hasen entsteht</td></tr>
+      </table>
+      <p>Der Term <b>x·y</b> steht für die Begegnungen zwischen Räuber und Beute: Je mehr Tiere beider Arten es gibt, desto öfter treffen sie aufeinander.</p>
+      <p><b>Gleichgewichtspunkt:</b> Setzt man beide Änderungen auf null, ergibt sich x* = c / (d·b) und y* = a / b. Dort bleiben beide Populationen konstant. Interessant: Die Zahl der Hasen im Gleichgewicht hängt nur von den Fuchs-Parametern ab – und umgekehrt.</p>
+
+      <h3>Die drei Lotka-Volterra-Regeln</h3>
+      <ol>
+        <li><b>Periodische Schwankung:</b> Die Größen von Räuber- und Beutepopulation schwanken periodisch. Die Maxima der Räuber folgen phasenverschoben auf die der Beute.</li>
+        <li><b>Konstanz der Mittelwerte:</b> Über lange Zeit bleiben die Mittelwerte beider Populationen konstant – und zwar genau beim Gleichgewichtspunkt (siehe Labor: „Ø gemessen“).</li>
+        <li><b>Störung der Mittelwerte:</b> Werden beide Populationen gleich stark verringert, erholt sich die Beutepopulation schneller als die Räuberpopulation (Labor: „Beide Arten um 50 % verringern“).</li>
+      </ol>
+
+      <h3>Grenzen des Modells</h3>
+      <ul>
+        <li>Die Beute hat unbegrenzt Futter – in Wirklichkeit begrenzt z. B. die Wiese die Hasenzahl (<i>Kapazitätsgrenze</i>; im Spiel: ab 300 Hasen ist die Wiese kahl gefressen).</li>
+        <li>Das Modell rechnet mit Kommazahlen („12,4 Füchse“). Echte Populationen sind ganzzahlig – sinkt eine Zahl unter wenige Tiere, stirbt die Art aus. Das Spiel bildet das mit einer Aussterbe-Schwelle nach.</li>
+        <li>Wetter, Krankheiten, weitere Arten und Wanderungen fehlen. Im Spiel tauchen sie ab Level 2 als zufällige Ereignisse auf.</li>
+        <li>Bekanntes Beispiel aus der Natur: Fangdaten der Hudson's Bay Company zu Schneeschuhhasen und Kanadaluchsen (ca. 1845–1935) zeigen ähnliche Zyklen von etwa 10 Jahren.</li>
+      </ul>
+      <p class="hint">Berechnung: numerische Lösung mit dem Runge-Kutta-Verfahren 4. Ordnung (RK4).</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Grundeinstellungen ----------
+  const EXT_H = 3, EXT_F = 1.5, MAX_H = 300;   // Aussterbe- bzw. Überbevölkerungs-Schwellen
+  const HARE_PER_ICON = 2, MAX_ICONS = 160;
+  const SIM_PER_SEC_GAME = 0.6;                 // Modellzeit pro echter Sekunde im Spiel
+  const COOLDOWN = 4;                           // Sekunden zwischen Eingriffen
+  const BASE = { a: 1, b: 0.05, c: 0.8, d: 0.25 };
+
+  const LEVELS = [
+    { name: "Erste Schritte", dur: 40, start: [30, 8], events: false, calm: 0,
+      goal: "Schau zu, wie die Zahlen auf und ab gehen. Halte <b>40 Sekunden</b> lang beide Arten am Leben." },
+    { name: "Unruhige Zeiten", dur: 60, start: [40, 10], events: true, calm: 0,
+      goal: "Strenge Winter, Krankheiten … Überstehe <b>60 Sekunden</b>, ohne dass eine Art ausstirbt oder die Hasen die Wiese kahl fressen (über 300)." },
+    { name: "Gleichgewicht", dur: 75, start: [25, 6], events: true, calm: 20,
+      goal: "Bring beide Arten nahe an ihr <b>Gleichgewicht</b> (ca. 64 Hasen, 20 Füchse) und halte sie dort insgesamt <b>20 Sekunden</b>. Du hast 75 Sekunden Zeit." }
+  ];
+
+  const EVENTS = [
+    { t: "❄️ Strenger Winter! 30 % der Hasen erfrieren.", f: s => s.x *= 0.7 },
+    { t: "🦠 Fuchsräude! 40 % der Füchse werden krank und sterben.", f: s => s.y *= 0.6 },
+    { t: "🌸 Gutes Frühjahr! Die Hasen bekommen 8 s lang mehr Junge.", boost: 8 },
+    { t: "🐾 Fremde Füchse wandern ein: +6 Füchse.", f: s => s.y += 6 },
+    { t: "🌧️ Nasser Sommer: 20 % der jungen Hasen überleben nicht.", f: s => s.x *= 0.8 }
+  ];
+
+  // ---------- Zustand ----------
+  const st = {
+    mode: "game", expert: false,
+    p: { ...BASE },
+    x: 30, y: 8, t: 0,
+    running: false, over: false,
+    boost: 0,            // echte Sekunden mit Futter-Bonus
+    hist: [],            // {t, x, y}
+    level: 0, elapsed: 0, calm: 0, acts: 0, cooldown: 0,
+    nextEvent: 0,
+    labSpeed: 1, sumX: 0, sumY: 0, sumT: 0,
+  };
+
+  const $ = id => document.getElementById(id);
+  const css = name => getComputedStyle(document.body).getPropertyValue(name).trim();
+
+  // ---------- Modell ----------
+  function deriv(x, y, p, aBoost) {
+    const a = p.a * aBoost;
+    return [a * x - p.b * x * y, p.d * p.b * x * y - p.c * y];
+  }
+  function rk4(h, aBoost) {
+    const p = st.p, x = st.x, y = st.y;
+    const k1 = deriv(x, y, p, aBoost);
+    const k2 = deriv(x + h / 2 * k1[0], y + h / 2 * k1[1], p, aBoost);
+    const k3 = deriv(x + h / 2 * k2[0], y + h / 2 * k2[1], p, aBoost);
+    const k4 = deriv(x + h * k3[0], y + h * k3[1], p, aBoost);
+    st.x = Math.max(0, x + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]));
+    st.y = Math.max(0, y + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]));
+  }
+  const eqX = () => st.p.c / (st.p.d * st.p.b);
+  const eqY = () => st.p.a / st.p.b;
+
+  function step(simDt, realDt) {
+    const n = Math.max(1, Math.ceil(simDt / 0.01));
+    const h = simDt / n;
+    for (let i = 0; i < n; i++) {
+      const aBoost = st.boost > 0 ? 1.6 : 1;
+      rk4(h, aBoost);
+      st.t += h;
+      if (st.x > 0 && st.x < EXT_H) st.x = 0;
+      if (st.y > 0 && st.y < EXT_F) st.y = 0;
+    }
+    st.boost = Math.max(0, st.boost - realDt);
+    st.hist.push({ t: st.t, x: st.x, y: st.y });
+    if (st.hist.length > 4000) st.hist.splice(0, st.hist.length - 4000);
+    if (st.mode === "lab") { st.sumX += st.x * simDt; st.sumY += st.y * simDt; st.sumT += simDt; }
+  }
+
+  // ---------- Wiese (Sprites) ----------
+  const wiese = $("wiese"), wctx = wiese.getContext("2d");
+  const sprites = { h: [], f: [] };
+  let W = 600, H = 300;
+
+  function newSprite(kind) {
+    const sp = kind === "h" ? 40 : 60;
+    const ang = Math.random() * Math.PI * 2;
+    return { x: Math.random() * W, y: 40 + Math.random() * (H - 60), vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp * 0.5,
+             hop: Math.random() * 6, born: performance.now(), dying: 0 };
+  }
+  function syncSprites() {
+    const want = { h: Math.min(MAX_ICONS, Math.ceil(st.x / HARE_PER_ICON)), f: Math.min(MAX_ICONS, Math.ceil(st.y)) };
+    for (const k of ["h", "f"]) {
+      const alive = sprites[k].filter(s => !s.dying);
+      if (alive.length < want[k]) for (let i = alive.length; i < want[k]; i++) sprites[k].push(newSprite(k));
+      else if (alive.length > want[k]) { for (let i = 0; i < alive.length - want[k]; i++) alive[i].dying = performance.now(); }
+      sprites[k] = sprites[k].filter(s => !s.dying || performance.now() - s.dying < 400);
+    }
+  }
+  function drawWiese(dt) {
+    const g = wctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, css("--wiese1")); g.addColorStop(1, css("--wiese2"));
+    wctx.fillStyle = g; wctx.fillRect(0, 0, W, H);
+    if (st.boost > 0) { wctx.font = "18px sans-serif"; for (let i = 0; i < 14; i++) wctx.fillText("🥕", (i * 97) % W, 30 + (i * 53) % (H - 40)); }
+    const now = performance.now();
+    const all = [...sprites.h.map(s => [s, "🐇", 22]), ...sprites.f.map(s => [s, "🦊", 28])].sort((a, b) => a[0].y - b[0].y);
+    wctx.textAlign = "center"; wctx.textBaseline = "middle";
+    for (const [s, emo, size] of all) {
+      if (st.running) {
+        s.x += s.vx * dt; s.y += s.vy * dt; s.hop += dt * 9;
+        if (Math.random() < dt * 0.6) { const ang = Math.random() * Math.PI * 2, sp = Math.hypot(s.vx, s.vy * 2); s.vx = Math.cos(ang) * sp; s.vy = Math.sin(ang) * sp * 0.5; }
+        if (s.x < 10 || s.x > W - 10) { s.vx *= -1; s.x = Math.min(W - 10, Math.max(10, s.x)); }
+        if (s.y < 30 || s.y > H - 15) { s.vy *= -1; s.y = Math.min(H - 15, Math.max(30, s.y)); }
+      }
+      let alpha = Math.min(1, (now - s.born) / 300);
+      if (s.dying) alpha = Math.max(0, 1 - (now - s.dying) / 400);
+      wctx.globalAlpha = alpha;
+      wctx.save();
+      wctx.translate(s.x, s.y - Math.abs(Math.sin(s.hop)) * (emo === "🐇" ? 5 : 2));
+      if (s.vx > 0) wctx.scale(-1, 1);
+      wctx.font = `${size}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+      wctx.shadowColor = "rgba(0,0,0,.35)"; wctx.shadowBlur = 3; wctx.shadowOffsetY = 1;
+      wctx.fillText(emo, 0, 0);
+      wctx.restore();
+    }
+    wctx.globalAlpha = 1;
+  }
+
+  // ---------- Diagramme ----------
+  function setupCanvas(cv) {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+    const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: r.width, h: r.height };
+  }
+  function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+
+  let chartMax = 100;
+  function drawChart() {
+    const cv = $("chart"); if (!cv.offsetParent) return;
+    const { ctx, w, h } = setupCanvas(cv);
+    const L = 38, R = 8, T = 10, B = 22, pw = w - L - R, ph = h - T - B;
+    const win = st.mode === "game" ? 30 : 40;
+    const t1 = Math.max(win, st.t), t0 = t1 - win;
+    const pts = st.hist.filter(p => p.t >= t0);
+    let m = 20; for (const p of pts) m = Math.max(m, p.x, p.y);
+    if (st.expert) m = Math.max(m, eqX(), eqY());
+    const target = niceMax(m * 1.08); chartMax += (target - chartMax) * 0.08; if (Math.abs(target - chartMax) < 0.5) chartMax = target;
+    const X = t => L + (t - t0) / win * pw, Y = v => T + ph - Math.min(v, chartMax * 1.2) / chartMax * ph;
+    ctx.font = "11px system-ui,sans-serif"; ctx.fillStyle = css("--muted"); ctx.strokeStyle = css("--line"); ctx.lineWidth = 1;
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    const step = niceMax(chartMax / 4);
+    for (let v = 0; v <= chartMax + 1e-6; v += step) { const yy = Y(v); ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(L + pw, yy); ctx.stroke(); ctx.fillText(Math.round(v), L - 5, yy); }
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillText(st.expert ? "Zeit t (Modellzeit)" : "Zeit →", L + pw / 2, T + ph + 6);
+    if (st.expert) {
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = css("--eq");
+      for (const v of [eqX(), eqY()]) { ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + pw, Y(v)); ctx.stroke(); }
+      ctx.setLineDash([]);
+    }
+    if (st.mode === "game" && LEVELS[st.level].calm) { // Ruhe-Zone
+      ctx.fillStyle = "rgba(22,163,74,.10)";
+      ctx.fillRect(L, Y(eqX() * 1.25), pw, Y(eqX() * 0.75) - Y(eqX() * 1.25));
+      ctx.fillRect(L, Y(eqY() * 1.25), pw, Y(eqY() * 0.75) - Y(eqY() * 1.25));
+    }
+    for (const [key, col] of [["x", css("--hase")], ["y", css("--fuchs")]]) {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath();
+      pts.forEach((p, i) => { const xx = X(p.t), yy = Y(p[key]); i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); });
+      ctx.stroke();
+    }
+  }
+
+  function drawPhase() {
+    const cv = $("phase"); if (!cv.offsetParent) return;
+    const { ctx, w, h } = setupCanvas(cv);
+    const L = 38, R = 10, T = 10, B = 22, pw = w - L - R, ph = h - T - B;
+    const pts = st.hist.slice(-1500);
+    let mx = eqX() * 1.5, my = eqY() * 1.5;
+    for (const p of pts) { mx = Math.max(mx, p.x); my = Math.max(my, p.y); }
+    mx = niceMax(mx * 1.05); my = niceMax(my * 1.05);
+    const X = v => L + v / mx * pw, Y = v => T + ph - v / my * ph;
+    ctx.strokeStyle = css("--line"); ctx.fillStyle = css("--muted"); ctx.font = "11px system-ui,sans-serif";
+    ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, T + ph); ctx.lineTo(L + pw, T + ph); ctx.stroke();
+    ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(my, L - 5, T + 4); ctx.fillText("0", L - 5, T + ph);
+    ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText("Hasen x →  (max " + mx + ")", L + pw / 2, T + ph + 6);
+    ctx.save(); ctx.translate(12, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = "middle"; ctx.fillText("Füchse y →", 0, 0); ctx.restore();
+    ctx.lineWidth = 2;
+    for (let i = 1; i < pts.length; i++) {
+      ctx.strokeStyle = `rgba(124,58,237,${0.1 + 0.9 * i / pts.length})`;
+      ctx.beginPath(); ctx.moveTo(X(pts[i - 1].x), Y(pts[i - 1].y)); ctx.lineTo(X(pts[i].x), Y(pts[i].y)); ctx.stroke();
+    }
+    ctx.strokeStyle = css("--eq"); ctx.lineWidth = 2; const ex = X(eqX()), ey = Y(eqY());
+    ctx.beginPath(); ctx.moveTo(ex - 6, ey - 6); ctx.lineTo(ex + 6, ey + 6); ctx.moveTo(ex + 6, ey - 6); ctx.lineTo(ex - 6, ey + 6); ctx.stroke();
+    ctx.fillStyle = css("--fuchs"); ctx.beginPath(); ctx.arc(X(st.x), Y(st.y), 5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // ---------- UI-Helfer ----------
+  let toastTimer = 0;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200); }
+  function updateCounters() {
+    $("cntH").textContent = Math.round(st.x);
+    $("cntF").textContent = Math.round(st.y);
+    $("timer").textContent = st.mode === "game" ? Math.max(0, Math.ceil(LEVELS[st.level].dur - st.elapsed)) : Math.floor(st.t);
+  }
+
+  // ---------- Spiel ----------
+  function resetGame() {
+    const L = LEVELS[st.level];
+    st.p = { ...BASE }; [st.x, st.y] = L.start; st.t = 0; st.hist = [{ t: 0, x: st.x, y: st.y }];
+    st.running = false; st.over = false; st.boost = 0; st.elapsed = 0; st.calm = 0; st.acts = 0; st.cooldown = 0;
+    st.nextEvent = 9 + Math.random() * 4;
+    sprites.h = []; sprites.f = []; syncSprites();
+    $("goalText").innerHTML = `<b>${L.name}:</b> ${L.goal}`;
+    $("calmBox").classList.toggle("hidden", !L.calm);
+    $("startBtn").textContent = "▶ Start"; $("startBtn").disabled = false;
+    $("overlay").classList.remove("show");
+    $("nActs").textContent = 0;
+    document.querySelectorAll("#levelBtns button").forEach(b => b.classList.toggle("on", +b.dataset.l === st.level));
+    updateBars(); updateCounters();
+  }
+  function updateBars() {
+    const L = LEVELS[st.level];
+    $("timeBar").style.width = Math.min(100, st.elapsed / L.dur * 100) + "%";
+    if (L.calm) $("calmBar").style.width = Math.min(100, st.calm / L.calm * 100) + "%";
+    document.querySelectorAll(".act").forEach(b => {
+      b.disabled = !st.running || st.cooldown > 0;
+      b.querySelector(".cd").style.width = (st.cooldown > 0 ? st.cooldown / COOLDOWN * 100 : 0) + "%";
+    });
+  }
+  function act(kind) {
+    if (!st.running || st.cooldown > 0) return;
+    switch (kind) {
+      case "addH": st.x += 15; toast("🐇 15 Hasen ausgesetzt"); break;
+      case "catchH": st.x *= 0.7; toast("🪤 Hasen umgesiedelt"); break;
+      case "feed": st.boost = 6; toast("🥕 Möhren! Hasen bekommen mehr Junge"); break;
+      case "addF": st.y += 3; toast("🦊 3 Füchse ausgesetzt"); break;
+      case "catchF": st.y *= 0.7; toast("🚚 Füchse umgesiedelt"); break;
+    }
+    st.acts++; $("nActs").textContent = st.acts; st.cooldown = COOLDOWN; syncSprites();
+  }
+  function endGame(win, reason) {
+    st.running = false; st.over = true;
+    const stars = win ? (st.acts <= 3 ? 3 : st.acts <= 7 ? 2 : 1) : 0;
+    $("ovIcon").textContent = win ? "🏆" : "😢";
+    $("ovTitle").textContent = win ? "Geschafft!" : "Oh nein!";
+    $("ovStars").textContent = win ? "⭐".repeat(stars) + "☆".repeat(3 - stars) : "";
+    $("ovText").innerHTML = reason;
+    $("ovNext").classList.toggle("hidden", !win || st.level >= LEVELS.length - 1);
+    $("overlay").classList.add("show");
+    $("startBtn").textContent = "↺ Nochmal"; updateBars();
+  }
+  function gameTick(dt) {
+    const L = LEVELS[st.level];
+    step(dt * SIM_PER_SEC_GAME, dt);
+    st.elapsed += dt; st.cooldown = Math.max(0, st.cooldown - dt);
+    if (L.events) {
+      st.nextEvent -= dt;
+      if (st.nextEvent <= 0) {
+        const e = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+        if (e.boost) st.boost = e.boost; else e.f(st);
+        toast(e.t); syncSprites();
+        st.nextEvent = 8 + Math.random() * 6;
+      }
+    }
+    if (L.calm && Math.abs(st.x / eqX() - 1) < 0.25 && Math.abs(st.y / eqY() - 1) < 0.25) st.calm += dt;
+
+    if (st.x <= 0) return endGame(false, st.expert
+      ? "Die Beutepopulation ist unter die Aussterbe-Schwelle gefallen. Ohne Beute gilt für die Räuber nur noch dy/dt = −c·y – sie sterben ebenfalls aus."
+      : "Die Hasen sind ausgestorben. Jetzt finden die Füchse kein Futter mehr … <br><b>Tipp:</b> Wenn es viele Füchse gibt, rechtzeitig ein paar umsiedeln oder Hasen aussetzen.");
+    if (st.y <= 0) return endGame(false, st.expert
+      ? "Die Räuberpopulation ist ausgestorben. Ohne Räuber wächst die Beute exponentiell: dx/dt = a·x."
+      : "Die Füchse sind ausgestorben. Jetzt vermehren sich die Hasen ohne Ende … <br><b>Tipp:</b> Wenn es kaum noch Füchse gibt, ein paar Füchse aussetzen.");
+    if (st.x > MAX_H) return endGame(false, "Über 300 Hasen – die Wiese ist kahl gefressen! 🌵<br><b>Tipp:</b> Wenn die Hasen stark zunehmen, rechtzeitig einige umsiedeln.");
+    if (L.calm && st.calm >= L.calm) return endGame(true, `Du hast beide Arten ${L.calm} Sekunden nahe am Gleichgewicht gehalten. Eingriffe: ${st.acts}.`);
+    if (st.elapsed >= L.dur) {
+      if (L.calm) return endGame(false, `Die Zeit ist um – du hattest ${Math.round(st.calm)} von ${L.calm} Sekunden Ruhe-Zeit.<br><b>Tipp:</b> Greif ein, <i>bevor</i> die Zahlen weit vom Gleichgewicht weg sind.`);
+      return endGame(true, `Beide Arten haben ${L.dur} Sekunden überlebt. Eingriffe: ${st.acts}.`);
+    }
+  }
+
+  // ---------- Labor ----------
+  const sliders = ["a", "b", "c", "d", "x0", "y0", "sp"];
+  function readSliders(resetAvg) {
+    const v = k => +$("s_" + k).value;
+    st.p = { a: v("a"), b: v("b"), c: v("c"), d: v("d") }; st.labSpeed = v("sp");
+    for (const k of sliders) $("o_" + k).textContent = (+$("s_" + k).value).toLocaleString("de-DE", { maximumFractionDigits: 3 });
+    $("eqH").textContent = eqX().toFixed(1); $("eqF").textContent = eqY().toFixed(1);
+    if (resetAvg) { st.sumX = st.sumY = st.sumT = 0; }
+  }
+  function resetLab() {
+    readSliders(true);
+    st.x = +$("s_x0").value; st.y = +$("s_y0").value; st.t = 0; st.hist = [{ t: 0, x: st.x, y: st.y }]; st.boost = 0;
+    st.running = true; st.over = false; $("labPlay").textContent = "⏸ Pause";
+    sprites.h = []; sprites.f = []; syncSprites(); updateCounters();
+  }
+  function labTick(dt) {
+    step(dt * SIM_PER_SEC_GAME * st.labSpeed, dt);
+    if (st.sumT > 0) { $("avgH").textContent = (st.sumX / st.sumT).toFixed(1); $("avgF").textContent = (st.sumY / st.sumT).toFixed(1); }
+    if (st.x <= 0 || st.y <= 0 || st.x > 5000) {
+      st.running = false; $("labPlay").textContent = "▶ Weiter";
+      toast(st.x <= 0 ? "Die Hasen sind ausgestorben – danach auch die Füchse." : st.y <= 0 ? "Die Füchse sind ausgestorben – die Hasen wachsen ungebremst." : "Die Hasen-Population explodiert!");
+    }
+  }
+
+  // ---------- Modus-Wechsel ----------
+  function setMode(m) {
+    st.mode = m;
+    $("tabGame").classList.toggle("on", m === "game"); $("tabLab").classList.toggle("on", m === "lab");
+    $("panelGame").classList.toggle("hidden", m !== "game"); $("panelLab").classList.toggle("hidden", m !== "lab");
+    $("timerPill").firstChild.textContent = m === "game" ? "⏱ " : "t = ";
+    $("overlay").classList.remove("show");
+    m === "game" ? resetGame() : resetLab();
+  }
+  function setExpert(on) {
+    st.expert = on; document.body.classList.toggle("expert", on);
+    $("lvlSimple").classList.toggle("on", !on); $("lvlExpert").classList.toggle("on", on);
+    resize();
+  }
+
+  // ---------- Events ----------
+  $("tabGame").onclick = () => setMode("game");
+  $("tabLab").onclick = () => setMode("lab");
+  $("lvlSimple").onclick = () => setExpert(false);
+  $("lvlExpert").onclick = () => setExpert(true);
+  document.querySelectorAll("#levelBtns button").forEach(b => b.onclick = () => { st.level = +b.dataset.l; resetGame(); });
+  $("startBtn").onclick = () => {
+    if (st.over) { resetGame(); }
+    if (!st.running) { st.running = true; $("startBtn").textContent = "⏸ Pause"; }
+    else { st.running = false; $("startBtn").textContent = "▶ Weiter"; }
+    updateBars();
+  };
+  $("ovBtn").onclick = () => { resetGame(); };
+  $("ovNext").onclick = () => { st.level = Math.min(LEVELS.length - 1, st.level + 1); resetGame(); };
+  document.querySelectorAll(".act").forEach(b => b.onclick = () => act(b.dataset.act));
+  $("labPlay").onclick = () => { st.running = !st.running; $("labPlay").textContent = st.running ? "⏸ Pause" : "▶ Weiter"; };
+  $("labReset").onclick = resetLab;
+  $("labCull").onclick = () => { st.x *= 0.5; st.y *= 0.5; syncSprites(); toast("⚡ Beide Arten halbiert – beobachte, wer schneller wieder wächst!"); };
+  for (const k of ["a", "b", "c", "d", "sp"]) $("s_" + k).oninput = () => readSliders(k !== "sp");
+  for (const k of ["x0", "y0"]) $("s_" + k).oninput = () => readSliders(false);
+  $("perIcon").textContent = HARE_PER_ICON;
+
+  function resize() {
+    const r = wiese.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    W = r.width; H = r.height; wiese.width = Math.round(W * dpr); wiese.height = Math.round(H * dpr);
+    wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+
+  // ---------- Hauptschleife ----------
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (st.running) {
+      st.mode === "game" ? gameTick(dt) : labTick(dt);
+      syncSprites(); updateCounters();
+    }
+    if (st.mode === "game") updateBars();
+    drawWiese(dt); drawChart(); drawPhase();
+    requestAnimationFrame(loop);
+  }
+
+  resize(); readSliders(true); setMode("game");
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

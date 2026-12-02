@@ -8,7 +8,7 @@
 <style>
   :root {
     --bg: #f6f7fb; --card: #fff; --text: #1f2937; --muted: #6b7280;
-    --erdkunde: #16a34a; --englisch: #2563eb; --uhr: #ea580c;
+    --erdkunde: #16a34a; --englisch: #2563eb; --uhr: #ea580c; --biologie: #9333ea;
     --radius: 18px;
   }
   @media (prefers-color-scheme: dark) {
@@ -32,6 +32,7 @@
   .erdkunde { --accent: var(--erdkunde); }
   .englisch { --accent: var(--englisch); }
   .uhr      { --accent: var(--uhr); }
+  .biologie { --accent: var(--biologie); }
   .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   a.card {
     display: flex; gap: 1rem; align-items: flex-start;
@@ -85,6 +86,16 @@
       <a class="card" href="uhrzeiten_englisch.html">
         <span class="icon">🎧</span>
         <div><h3>Listening: What time is it?</h3><p>Englische Uhrzeiten hören und erkennen – drei Schwierigkeitsstufen.</p></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="biologie">
+    <h2>🧬 Biologie</h2>
+    <div class="grid">
+      <a class="card" href="raeuber-beute-lotka-volterra.html">
+        <span class="icon">🦊</span>
+        <div><h3>Füchse &amp; Hasen</h3><p>Räuber-Beute-Spiel: Halte beide Arten am Leben – mit Labor und Lotka-Volterra-Modell für Profis.</p></div>
       </a>
     </div>
   </section>
