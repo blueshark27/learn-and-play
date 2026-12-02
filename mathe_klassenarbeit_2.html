@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathe – Übungen zur 2. Klassenarbeit</title>
+<style>
+  :root { --bg:#f4f7fb; --card:#fff; --ink:#1f2937; --muted:#6b7280; --accent:#2563eb; --ok:#16a34a; --bad:#dc2626; --sel:#f59e0b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:980px; margin:0 auto; padding:20px; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
+  h1 { margin:0; font-size:26px; }
+  h2 { margin:0 0 8px; font-size:22px; }
+  h3 { margin:18px 0 10px; font-size:18px; color:#374151; }
+  .muted { color:var(--muted); font-size:14px; }
+  .panel { background:var(--card); border-radius:14px; padding:18px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  label { font-size:14px; color:var(--muted); }
+  select { padding:6px 8px; border-radius:8px; border:1px solid #cbd5e1; font-size:15px; }
+  button { font-size:16px; padding:10px 16px; border-radius:10px; border:0; cursor:pointer; background:#e5e7eb; color:var(--ink); }
+  button.primary { background:var(--accent); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  .topics { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:12px; }
+  .topic { background:#fff; border:2px solid #e5e7eb; border-radius:14px; padding:14px; cursor:pointer; text-align:left; font-size:16px; }
+  .topic:hover { border-color:var(--accent); }
+  .topic .ic { font-size:28px; display:block; margin-bottom:6px; }
+  .topic small { display:block; color:var(--muted); font-size:13px; margin-top:4px; }
+  .topic.mix { border-color:var(--sel); background:#fffbeb; }
+  .progress { display:flex; justify-content:space-between; color:var(--muted); font-size:14px; margin-bottom:10px; }
+  .bar { height:8px; background:#e5e7eb; border-radius:4px; overflow:hidden; margin-bottom:14px; }
+  .bar div { height:100%; background:var(--accent); transition:width .2s; }
+  .prompt { font-size:19px; line-height:1.6; margin-bottom:14px; }
+  .inp { font-size:20px; padding:6px 8px; border-radius:8px; border:2px solid #cbd5e1; width:110px; text-align:center; font-family:Consolas, monospace; }
+  .inp.w { width:190px; }
+  .inp:focus, .cr:focus { outline:none; border-color:var(--accent); }
+  .inp.ok { border-color:var(--ok); background:#f0fdf4; }
+  .inp.bad { border-color:var(--bad); background:#fef2f2; }
+  .eqs { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:12px 24px; font-size:21px; font-family:Consolas, monospace; }
+  .eqs > div { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .eqs .lbl { font-family:"Segoe UI", sans-serif; font-size:15px; color:var(--muted); width:100%; }
+  .opts { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:10px; }
+  .opt { font-size:18px; background:#fff; border:2px solid #cbd5e1; text-align:left; }
+  .opt.mono { font-family:Consolas, monospace; font-size:20px; }
+  .opt:hover:not(:disabled) { border-color:var(--accent); }
+  .opt.ok { border-color:var(--ok); background:#f0fdf4; opacity:1; }
+  .opt.bad { border-color:var(--bad); background:#fef2f2; opacity:1; }
+  .opt.on { border-color:var(--sel); background:#fffbeb; }
+  .fb { margin-top:14px; padding:12px 14px; border-radius:10px; font-size:17px; line-height:1.55; }
+  .fb.ok { background:#f0fdf4; border-left:5px solid var(--ok); }
+  .fb.bad { background:#fef2f2; border-left:5px solid var(--bad); }
+  .fb .ex { color:#374151; font-size:16px; margin-top:6px; }
+  .mono { font-family:Consolas, monospace; }
+  .big { font-size:26px; font-family:Consolas, monospace; font-weight:600; }
+  details.tip { background:#eff6ff; border-radius:10px; padding:8px 12px; margin-bottom:14px; font-size:15px; line-height:1.6; }
+  details.tip summary { cursor:pointer; font-weight:600; color:#1d4ed8; }
+  .hidden { display:none !important; }
+  /* Spaltenrechnen */
+  table.cg { border-collapse:collapse; font-family:Consolas, monospace; font-size:26px; margin:6px 0; }
+  table.cg td { width:38px; height:40px; text-align:center; padding:0; }
+  table.cg tr.res td { border-top:3px solid var(--ink); padding-top:4px; }
+  table.cg tr.carry td { height:26px; }
+  table.cg tr.hd td { border-bottom:2px solid var(--ink); }
+  table.cg input { width:34px; height:36px; font-size:24px; text-align:center; font-family:Consolas, monospace; border:2px solid #cbd5e1; border-radius:6px; padding:0; }
+  table.cg input.cr { width:24px; height:22px; font-size:14px; border-width:1px; color:#6b7280; }
+  table.cg td.gap { border-top:none !important; }
+  /* Rechenmauer */
+  .wall { display:flex; flex-direction:column; align-items:center; gap:4px; margin:8px 0; }
+  .wall .wr { display:flex; gap:4px; }
+  .wall .wc { width:78px; height:44px; border:2px solid #b45309; background:#fef3c7; border-radius:6px; display:flex; align-items:center; justify-content:center; font-family:Consolas, monospace; font-size:20px; font-weight:600; }
+  .wall .wc input { width:70px; height:36px; font-size:19px; padding:0; }
+  /* Rechenbaum */
+  .tree { position:relative; margin:10px auto; }
+  .tree svg { position:absolute; left:0; top:0; }
+  .tree .tb { position:absolute; width:64px; height:38px; border:2px solid #64748b; background:#fff; border-radius:8px; display:flex; align-items:center; justify-content:center; font-family:Consolas, monospace; font-size:19px; font-weight:600; }
+  .tree .tb.leaf { background:#eef2ff; border-color:#6366f1; }
+  .tree .tb.empty { border-style:dashed; color:#94a3b8; }
+  .tree .tb input { width:60px; height:32px; font-size:17px; padding:0; border:none; text-align:center; }
+  .tree .op { position:absolute; width:30px; height:30px; border-radius:50%; background:#fde68a; border:2px solid #d97706; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:24px; line-height:1; }
+  table.sol { border-collapse:collapse; width:100%; margin-top:10px; }
+  table.sol th, table.sol td { text-align:left; padding:6px 8px; border-bottom:1px solid #e5e7eb; vertical-align:top; }
+  .steps { font-family:Consolas, monospace; font-size:17px; line-height:1.7; }
+  .result-emoji { font-size:54px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>🧮 Mathe – Übungen zur 2. Klassenarbeit</h1>
+      <div class="muted">Klasse 5 · Klassenarbeit am 07.12.2026 · Buch S. 48–83 und S. 84 ff. · jede Aufgabe mit neuen Zufallszahlen</div>
+    </div>
+    <div class="row">
+      <label for="lvl">Schwierigkeit</label>
+      <select id="lvl">
+        <option value="1">⭐ leichter</option>
+        <option value="2" selected>⭐⭐ wie in der Klassenarbeit</option>
+        <option value="3">⭐⭐⭐ Profi</option>
+      </select>
+      <button id="homeBtn" class="hidden">🏠 Übersicht</button>
+    </div>
+  </header>
+
+  <section id="home">
+    <div class="panel">
+      <h2>Was möchtest du üben?</h2>
+      <div class="muted">Jede Runde hat 10 Aufgaben. Du kannst jede Übung beliebig oft wiederholen – die Zahlen sind jedes Mal neu.</div>
+      <div id="topicsWrap"></div>
+    </div>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="panel">
+      <h2 id="qTitle"></h2>
+      <div class="progress"><span id="qCount"></span><span id="qScore"></span></div>
+      <div class="bar"><div id="qBar"></div></div>
+      <details class="tip" id="qTip"><summary>💡 Merke / Tipp</summary><div id="qTipText"></div></details>
+      <div id="qArea"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="primary" id="checkBtn">Prüfen ✔</button>
+        <button class="primary hidden" id="nextBtn">Weiter ▶</button>
+        <span class="muted">Tipp: Mit der Enter-Taste geht es auch.</span>
+      </div>
+      <div id="qFb"></div>
+    </div>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="panel" id="resultBox"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ================= Hilfsfunktionen ================= */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// Zahlen ab 10 000 mit Leerzeichen gliedern (wie im Schulbuch)
+function fmt(n) { const s = String(n); if (Math.abs(n) < 10000) return s; return s.replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+const MINUS = "−";
+const sym = op => ({ "+": "+", "-": MINUS, "*": "·", "/": ":" })[op];
+const norm = s => String(s).trim().replace(/[\s.  ']/g, "").replace(MINUS, "-").replace(/^0+(?=\d)/, "");
+const inp = (ans, extra = "") => `<input class="inp ${extra}" data-ans="${ans}" autocomplete="off" inputmode="numeric">`;
+const pow10 = k => Math.pow(10, k);
+const digitsOf = n => String(n).length;
+
+/* ================= Rechenbäume / Terme (gemeinsamer Kern) ================= */
+const prec = op => (op === "+" || op === "-") ? 1 : 2;
+const leaf = v => ({ v });
+const mk = (op, l, r) => ({ op, l, r });
+function ev(t) { if (!t.op) return t.v; const a = ev(t.l), b = ev(t.r);
+  return t.op === "+" ? a + b : t.op === "-" ? a - b : t.op === "*" ? a * b : a / b; }
+function needBr(child, pop, side) {
+  if (!child.op) return false;
+  const pc = prec(child.op), pp = prec(pop);
+  if (pc < pp) return true;
+  if (pc === pp && side === "R" && (pop === "-" || pop === "/" || (pop === "*" && child.op === "/"))) return true;
+  return false;
+}
+function toStrX(t) {
+  if (!t.op) return { s: fmt(t.v), br: false };
+  const wrap = (x, need) => need ? { s: x.br ? "[" + x.s + "]" : "(" + x.s + ")", br: true } : x;
+  const L = wrap(toStrX(t.l), needBr(t.l, t.op, "L"));
+  const Rr = wrap(toStrX(t.r), needBr(t.r, t.op, "R"));
+  return { s: L.s + " " + sym(t.op) + " " + Rr.s, br: L.br || Rr.br };
+}
+const termStr = t => toStrX(t).s;
+function reduceTree(t) { if (!t.op) return t; if (!t.l.op && !t.r.op) return leaf(ev(t)); return mk(t.op, reduceTree(t.l), reduceTree(t.r)); }
+function termSteps(t) { const out = [termStr(t)]; let c = t; while (c.op) { c = reduceTree(c); out.push(termStr(c)); } return out; }
+function leavesOf(t, arr = []) { if (!t.op) arr.push(t); else { leavesOf(t.l, arr); leavesOf(t.r, arr); } return arr; }
+function opsInOrder(t, arr = []) { if (t.op) { opsInOrder(t.l, arr); arr.push(t.op); opsInOrder(t.r, arr); } return arr; }
+function treeOk(t, maxV) {
+  if (!t.op) return Number.isInteger(t.v) && t.v >= 0;
+  if (!treeOk(t.l, maxV) || !treeOk(t.r, maxV)) return false;
+  const v = ev(t), r = ev(t.r);
+  if (t.op === "/" && (r < 2 || !Number.isInteger(v))) return false;
+  return Number.isInteger(v) && v >= 0 && v <= maxV;
+}
+function randomShape(n) { if (n === 0) return leaf(0); const k = R(0, n - 1); return mk(pick(["+", "-", "*", "/"]), randomShape(k), randomShape(n - 1 - k)); }
+function genTree(nOps, L) {
+  const leafMax = [0, 12, 20, 30][L], maxV = [0, 200, 600, 1500][L];
+  for (let tries = 0; tries < 4000; tries++) {
+    const t = randomShape(nOps);
+    leavesOf(t).forEach(x => x.v = R(2, leafMax));
+    let fail = false;
+    (function fix(n) {
+      if (!n.op || fail) return; fix(n.l); fix(n.r);
+      if (n.op === "/") {
+        const rv = ev(n.r);
+        if (rv < 2 || rv > 12) { fail = true; return; }
+        if (!n.l.op) n.l.v = rv * R(2, L === 1 ? 6 : 12);
+        else if (ev(n.l) % rv !== 0) fail = true;
+      } else if (n.op === "-") {
+        const lv = ev(n.l), rv = ev(n.r);
+        if (lv <= rv) { if (!n.l.op) n.l.v = rv + R(1, leafMax * 2); else fail = true; }
+      } else if (n.op === "*") {
+        if (ev(n.l) > 40 && ev(n.r) > 12) fail = true;
+      }
+    })(t);
+    if (fail || !treeOk(t, maxV)) continue;
+    if (nOps >= 2 && new Set(opsInOrder(t)).size < 2) continue;
+    return t;
+  }
+  return mk("+", mk("*", leaf(3), leaf(4)), leaf(5));
+}
+function allShapes(vals, ops, i = 0, j = vals.length - 1) {
+  if (i === j) return [leaf(vals[i])];
+  const out = [];
+  for (let k = i; k < j; k++) for (const A of allShapes(vals, ops, i, k)) for (const B of allShapes(vals, ops, k + 1, j)) out.push(mk(ops[k], A, B));
+  return out;
+}
+function termDistractors(t) {
+  const right = termStr(t), set = new Set();
+  const vals = leavesOf(t).map(x => x.v), ops = opsInOrder(t);
+  shuffle(allShapes(vals, ops)).forEach(s => { const x = termStr(s); if (x !== right) set.add(x); });
+  const plain = right.replace(/[()\[\]]/g, "");
+  if (plain !== right) set.add(plain);
+  return shuffle([...set]).slice(0, 3);
+}
+function renderTree(t, mode) { // mode: "inputs" (Zwischenergebnisse eintragen) | "empty"
+  const lv = leavesOf(t); lv.forEach((x, i) => x._i = i);
+  const pos = new Map();
+  (function lay(n) { if (!n.op) { pos.set(n, { x: 50 + n._i * 92, lvl: 0 }); return; }
+    lay(n.l); lay(n.r); const a = pos.get(n.l), b = pos.get(n.r);
+    pos.set(n, { x: (a.x + b.x) / 2, lvl: Math.max(a.lvl, b.lvl) + 1 }); })(t);
+  const maxLvl = pos.get(t).lvl, W = 100 + (lv.length - 1) * 92, H = maxLvl * 100 + 44;
+  let lines = "", boxes = "";
+  (function draw(n) {
+    const p = pos.get(n), y = p.lvl * 100;
+    if (n.op) {
+      const yo = y - 46;
+      [n.l, n.r].forEach(c => { const q = pos.get(c); lines += `<line x1="${q.x}" y1="${q.lvl * 100 + 38}" x2="${p.x}" y2="${yo}" stroke="#64748b" stroke-width="2"/>`; draw(c); });
+      lines += `<line x1="${p.x}" y1="${yo}" x2="${p.x}" y2="${y}" stroke="#64748b" stroke-width="2"/>`;
+      boxes += `<div class="op" style="left:${p.x - 15}px;top:${yo - 15}px">${sym(n.op)}</div>`;
+      const inner = mode === "inputs" ? `<input class="inp" data-ans="${ev(n)}" autocomplete="off" inputmode="numeric">` : "?";
+      boxes += `<div class="tb ${mode === "inputs" ? "" : "empty"}" style="left:${p.x - 32}px;top:${y}px">${inner}</div>`;
+    } else boxes += `<div class="tb leaf" style="left:${p.x - 32}px;top:${y}px">${n.v}</div>`;
+  })(t);
+  return `<div class="tree" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}">${lines}</svg>${boxes}</div>`;
+}
+
+/* ================= Spaltenrechnen ================= */
+function colGrid(nums, op, result) {
+  const strs = nums.map(String), rs = String(result);
+  const W = Math.max(rs.length, ...strs.map(s => s.length)) + 1;
+  let h = '<table class="cg">';
+  strs.forEach((s, i) => {
+    h += "<tr>";
+    for (let c = 0; c < W; c++) { const k = c - (W - s.length); h += `<td>${k >= 0 ? s[k] : (c === 0 && i > 0 ? op : "")}</td>`; }
+    h += "</tr>";
+  });
+  h += '<tr class="carry">';
+  for (let c = 0; c < W; c++) h += c === 0 ? "<td></td>" : '<td><input class="cr" maxlength="1" inputmode="numeric" title="Übertrag (wird nicht bewertet)"></td>';
+  h += '</tr><tr class="res">';
+  for (let c = 0; c < W; c++) { const k = c - (W - rs.length);
+    h += k >= 0 ? `<td><input class="inp dig" data-ans="${rs[k]}" data-col="${c}" maxlength="1" autocomplete="off" inputmode="numeric"></td>` : "<td></td>"; }
+  return h + "</table>";
+}
+function ueberschlag(nums, op) {
+  const p = pow10(Math.max(1, digitsOf(Math.max(...nums)) - 2));
+  const r = nums.map(n => Math.round(n / p) * p);
+  const v = op === "+" ? r.reduce((a, b) => a + b, 0) : r.slice(1).reduce((a, b) => a - b, r[0]);
+  return { text: r.map(fmt).join(op === "+" ? " + " : " " + MINUS + " ") + " = " + fmt(v), v, p };
+}
+// Schriftliche Multiplikation als Raster (für Lösung und Ziffern-Detektiv)
+function mulRows(a, b) {
+  const as = String(a), bs = String(b), m = as.length, n = bs.length, W = m + 1 + n;
+  const rows = [{ s: as + "·" + bs, end: W - 1, kind: "h" }];
+  for (let i = 0; i < n; i++) rows.push({ s: String(a * Number(bs[i])), end: m + 1 + i, kind: "p" });
+  rows.push({ s: String(a * b), end: W - 1, kind: "r" });
+  return { rows, W };
+}
+function mulGrid(a, b, hidden) { // hidden: Set "r_c"
+  const { rows, W } = mulRows(a, b);
+  let h = '<table class="cg">';
+  rows.forEach((row, ri) => {
+    const start = row.end - row.s.length + 1;
+    h += `<tr class="${row.kind === "r" ? "res" : row.kind === "h" ? "hd" : ""}">`;
+    for (let c = 0; c < W; c++) {
+      const k = c - start, ch = (k >= 0 && k < row.s.length) ? row.s[k] : "";
+      if (ch && /\d/.test(ch) && hidden && hidden.has(ri + "_" + c)) h += `<td><input class="inp dd" data-r="${ri}" data-c="${c}" data-ans="${ch}" maxlength="1" autocomplete="off" inputmode="numeric"></td>`;
+      else h += `<td>${ch}</td>`;
+    }
+    h += "</tr>";
+  });
+  return h + "</table>";
+}
+
+/* ================= Generatoren je Thema ================= */
+function genKopf(L) {
+  const max = [0, 100, 1000, 10000][L];
+  const types = shuffle([0, 1, 2, 3]);
+  let html = '<div class="prompt">Berechne die fehlende Zahl im Kopf.</div><div class="eqs">', sol = [];
+  types.forEach(t => {
+    const x = R(Math.max(3, max / 20), Math.floor(max * 0.6)), b = R(Math.max(3, max / 25), Math.floor(max * 0.4));
+    let eq, s;
+    if (t === 0) { const c = x + b; eq = `${inp(x)} + ${fmt(b)} = ${fmt(c)}`; s = `□ + ${fmt(b)} = ${fmt(c)} → □ = ${fmt(c)} ${MINUS} ${fmt(b)} = <b>${fmt(x)}</b>`; }
+    if (t === 1) { const c = x + b; eq = `${fmt(b)} + ${inp(x)} = ${fmt(c)}`; s = `${fmt(b)} + □ = ${fmt(c)} → □ = ${fmt(c)} ${MINUS} ${fmt(b)} = <b>${fmt(x)}</b>`; }
+    if (t === 2) { const xx = x + b, c = xx - b; eq = `${inp(xx)} ${MINUS} ${fmt(b)} = ${fmt(c)}`; s = `□ ${MINUS} ${fmt(b)} = ${fmt(c)} → □ = ${fmt(c)} + ${fmt(b)} = <b>${fmt(xx)}</b>`; }
+    if (t === 3) { const a = x + b, c = a - x; eq = `${fmt(a)} ${MINUS} ${inp(x)} = ${fmt(c)}`; s = `${fmt(a)} ${MINUS} □ = ${fmt(c)} → □ = ${fmt(a)} ${MINUS} ${fmt(c)} = <b>${fmt(x)}</b>`; }
+    html += `<div>${eq}</div>`; sol.push(s);
+  });
+  return { html: html + "</div>", solution: "Umkehraufgaben:<br>" + sol.join("<br>") };
+}
+
+const SINNVOLL = [
+  ["die Anzahl der Zimmer in deiner Wohnung", false, "Zimmer zählt man genau – es sind nur wenige."],
+  ["die Breite eines Fensters (in cm), wenn es eingebaut wird", false, "Beim Einbauen muss das Maß genau stimmen, sonst passt das Fenster nicht."],
+  ["das Gewicht eines Dinosauriers in Gramm", true, "Niemand kennt das grammgenau – eine gerundete Zahl reicht völlig."],
+  ["die Anzahl deiner Schuljahre", false, "Das ist eine kleine Zahl, die man genau weiß."],
+  ["die Einwohnerzahl von Deutschland", true, "Die Zahl ändert sich ständig – man gibt sie gerundet an."],
+  ["deine Telefonnummer", false, "Eine gerundete Telefonnummer würde jemand anderen anrufen!"],
+  ["die Zuschauerzahl bei einem Bundesligaspiel in einem Zeitungsbericht", true, "Für die Zeitung reicht z. B. „rund 50 000 Zuschauer“."],
+  ["den Preis an der Supermarktkasse", false, "An der Kasse muss man genau bezahlen."],
+  ["die Entfernung von der Erde zum Mond in km", true, "Die Entfernung schwankt sogar – man gibt sie gerundet an."],
+  ["die Anzahl der Kinder in deiner Klasse", false, "Das ist eine kleine Zahl, die man genau kennt."],
+  ["die Anzahl der Haare auf einem Kopf", true, "Die kann niemand genau zählen – eine Schätzung (gerundet) ist sinnvoll."],
+  ["die PIN deiner Bankkarte", false, "Eine gerundete PIN funktioniert nicht."],
+  ["die Besucherzahl eines Freizeitparks in einem Jahr", true, "So große Zahlen gibt man meist gerundet an."],
+  ["die Länge einer Schraube, die du im Baumarkt kaufst", false, "Die Schraube muss genau passen."],
+  ["die Hausnummer auf einem Brief", false, "Mit einer gerundeten Hausnummer käme der Brief nicht an."],
+  ["die Höhe der Zugspitze in einer Erdkunde-Übersicht", true, "Für eine Übersicht reicht „knapp 3 000 m“."]
+];
+function genRunden(L) {
+  if (Math.random() < 0.25) {
+    const [what, ok, why] = pick(SINNVOLL);
+    return { type: "mc", html: `<div class="prompt">Ist Runden hier sinnvoll?<br><b>${what}</b></div>`,
+      options: ["Ja, Runden ist sinnvoll", "Nein, hier braucht man die genaue Zahl"], correct: ok ? 0 : 1, solution: why };
+  }
+  const places = [[], [10, 100], [10, 100, 1000], [100, 1000, 10000, 100000]][L];
+  const name = { 10: "Zehner", 100: "Hunderter", 1000: "Tausender", 10000: "Zehntausender", 100000: "Hunderttausender" };
+  let html = '<div class="prompt">Runde die Zahlen.</div><div class="eqs">', sol = [];
+  for (let i = 0; i < 4; i++) {
+    const p = places[i % places.length];
+    let n; const r = Math.random();
+    if (r < 0.3) n = (R(1, 30) * 10 - 1) * p + R(Math.ceil(p / 2), p - 1);           // Übertrag beim Aufrunden (z. B. 4 960 → 5 000)
+    else if (r < 0.4 && p >= 100) n = R(Math.floor(p * 0.35), p - 1);                  // z. B. 499 auf Tausender → 0
+    else n = R(p + 1, p * [0, 300, 900, 900][L]);
+    const res = Math.round(n / p) * p, d = Math.floor(n / (p / 10)) % 10;
+    html += `<div><span class="lbl">auf ${name[p]} runden</span>${fmt(n)} ≈ ${inp(res, "w")}</div>`;
+    sol.push(`${fmt(n)} auf ${name[p]}: Ziffer rechts daneben ist <b>${d}</b> → ${d >= 5 ? "aufrunden" : "abrunden"} → <b>${fmt(res)}</b>`);
+  }
+  return { html: html + "</div>", solution: sol.join("<br>") };
+}
+
+function genAdd(L) {
+  const k = L === 1 ? 2 : L === 2 ? R(2, 3) : 3;
+  const nums = [];
+  const base = L === 1 ? R(3, 4) : L === 2 ? R(4, 6) : R(5, 6);
+  for (let i = 0; i < k; i++) { const d = R(Math.max(3, base - 2), base); nums.push(R(pow10(d - 1), pow10(d) - 1)); }
+  const sum = nums.reduce((a, b) => a + b, 0), us = ueberschlag(nums, "+");
+  return {
+    html: `<div class="prompt">Schreibe stellengerecht untereinander und berechne schriftlich. Gib auch einen Überschlag (ÜS) an.<br><span class="mono">${nums.map(fmt).join(" + ")}</span></div>
+      <div class="row" style="align-items:flex-start;gap:40px">${colGrid(nums, "+", sum)}
+      <div><label>Überschlag (ÜS):</label><br><input class="inp w" data-us="${sum}" data-p="${us.p}" autocomplete="off" inputmode="numeric"></div></div>
+      <div class="muted">Rechne von rechts nach links. Die kleinen Kästchen sind für den Übertrag.</div>`,
+    solution: `ÜS: ${us.text}<br>Ergebnis: <b>${fmt(sum)}</b> – passt gut zum Überschlag.`
+  };
+}
+function genSub(L) {
+  const d = L === 1 ? R(3, 4) : L === 2 ? R(4, 6) : R(5, 6);
+  const m = R(pow10(d - 1) * 2, pow10(d) - 1);
+  const k = L === 1 ? 1 : R(1, 2), subs = [];
+  let rest = m;
+  for (let i = 0; i < k; i++) { const s = R(Math.max(10, Math.floor(rest * 0.1)), Math.floor(rest * (k === 1 ? 0.85 : 0.45))); subs.push(s); rest -= s; }
+  const us = ueberschlag([m, ...subs], "-");
+  return {
+    html: `<div class="prompt">Schreibe stellengerecht untereinander und berechne schriftlich. Gib auch einen Überschlag (ÜS) an.<br><span class="mono">${[m, ...subs].map(fmt).join(" " + MINUS + " ")}</span></div>
+      <div class="row" style="align-items:flex-start;gap:40px">${colGrid([m, ...subs], MINUS, rest)}
+      <div><label>Überschlag (ÜS):</label><br><input class="inp w" data-us="${rest}" data-p="${us.p}" autocomplete="off" inputmode="numeric"></div></div>
+      <div class="muted">Rechne von rechts nach links. Die kleinen Kästchen sind für den Übertrag.${k > 1 ? " Bei zwei Subtrahenden: Addiere beide Ziffern einer Spalte und ergänze bis zur oberen Ziffer." : ""}</div>`,
+    solution: `ÜS: ${us.text}<br>Ergebnis: <b>${fmt(rest)}</b>${k > 1 ? `<br>Alternative: erst ${fmt(subs[0])} + ${fmt(subs[1])} = ${fmt(subs[0] + subs[1])} rechnen, dann ${fmt(m)} ${MINUS} ${fmt(subs[0] + subs[1])}.` : ""}`
+  };
+}
+
+function buildWall(bottom, f) { const rows = [bottom]; while (rows[0].length > 1) { const r = rows[0], up = []; for (let i = 0; i < r.length - 1; i++) up.push(f(r[i], r[i + 1])); rows.unshift(up); } return rows; }
+function wallHtml(rows, given) {
+  let h = '<div class="wall">';
+  rows.forEach((row, r) => { h += '<div class="wr">'; row.forEach((v, c) => {
+    h += `<div class="wc">${given.has(r + "_" + c) ? fmt(v) : `<input class="inp" data-ans="${v}" autocomplete="off" inputmode="numeric">`}</div>`; }); h += "</div>"; });
+  return h + "</div>";
+}
+function addWallSolvable(n, given) {
+  const known = new Set(given);
+  let changed = true;
+  while (changed) { changed = false;
+    for (let r = 0; r < n - 1; r++) for (let c = 0; c <= r; c++) {
+      const t = r + "_" + c, a = (r + 1) + "_" + c, b = (r + 1) + "_" + (c + 1), k = [t, a, b].filter(x => known.has(x)).length;
+      if (k === 2) { [t, a, b].forEach(x => known.add(x)); changed = true; } } }
+  return known.size === n * (n + 1) / 2;
+}
+function genMauerAdd(L) {
+  const n = L === 1 ? 4 : L === 2 ? R(4, 5) : 5;
+  const lo = [0, 5, 20, 100][L], hi = [0, 60, 300, 900][L];
+  const bottom = Array.from({ length: n }, () => R(lo, hi)), rows = buildWall(bottom, (a, b) => a + b);
+  const cells = []; rows.forEach((row, r) => row.forEach((_, c) => cells.push(r + "_" + c)));
+  let given = null;
+  for (let t = 0; t < 3000; t++) {
+    const g = shuffle(cells).slice(0, n);
+    const upper = g.filter(x => Number(x.split("_")[0]) < n - 1).length;
+    if (L >= 2 && upper < 2) continue;
+    if (L === 1 && upper > 1) continue;
+    if (addWallSolvable(n, g)) { given = new Set(g); break; }
+  }
+  if (!given) given = new Set(rows[n - 1].map((_, c) => (n - 1) + "_" + c));
+  return { html: `<div class="prompt">Rechenmauer (Addition): Die Summe zweier benachbarter Steine steht auf dem Stein darüber. Fülle die Lücken.</div>${wallHtml(rows, given)}
+    <div class="muted">Tipp: Fehlt ein unterer Stein, rechnest du rückwärts: oberer Stein ${MINUS} Nachbarstein.</div>`,
+    solution: "Vollständige Mauer:" + wallHtml(rows, new Set(cells)) };
+}
+function genMauerSub(L) {
+  const n = L === 1 ? 4 : L === 2 ? R(4, 5) : 5;
+  const lo = [0, 10, 30, 100][L], hi = [0, 150, 700, 2000][L];
+  const f = (a, b) => Math.abs(a - b);
+  for (let t = 0; t < 500; t++) {
+    const bottom = Array.from({ length: n }, () => R(lo, hi)), rows = buildWall(bottom, f);
+    if (rows.flat().some(v => v === 0)) continue;
+    const given = new Set(rows[n - 1].map((_, c) => (n - 1) + "_" + c));
+    if (L >= 2 && Math.random() < 0.6) { // einen unteren Stein verstecken, dafür obere Steine zeigen
+      const hc = R(0, n - 1); given.delete((n - 1) + "_" + hc);
+      const upperCells = []; rows.slice(0, n - 1).forEach((row, r) => row.forEach((_, c) => upperCells.push(r + "_" + c)));
+      shuffle(upperCells).slice(0, 2).forEach(x => given.add(x));
+      // Eindeutigkeit prüfen
+      let sols = 0;
+      for (let x = 0; x <= hi * 3 && sols < 2; x++) { const b2 = bottom.slice(); b2[hc] = x; const w = buildWall(b2, f);
+        if ([...given].every(k => { const [r, c] = k.split("_").map(Number); return w[r][c] === rows[r][c]; })) sols++; }
+      if (sols !== 1) continue;
+    }
+    const all = new Set(); rows.forEach((row, r) => row.forEach((_, c) => all.add(r + "_" + c)));
+    return { html: `<div class="prompt">Rechenmauer (Subtraktion): Die Differenz zweier benachbarter Steine (größere ${MINUS} kleinere Zahl) steht auf dem Stein darüber. Fülle die Lücken.</div>${wallHtml(rows, given)}`,
+      solution: "Vollständige Mauer:" + wallHtml(rows, all) };
+  }
+  return genMauerAdd(L);
+}
+
+function genVorteil(L) {
+  const kinds = shuffle(["prod", "sum", "div", R(0, 1) ? "prod" : "sum"]);
+  let html = '<div class="prompt">Berechne im Kopf. Achte auf Rechenvorteile.</div><div class="eqs">', sol = [];
+  kinds.forEach(k => {
+    if (k === "prod") {
+      const [p, q] = pick([[2, 5], [4, 25], [5, 20], [8, 125], [2, 50], [4, 250], [20, 5], [25, 4]]);
+      const others = L >= 2 && Math.random() < 0.5 ? [R(2, 9), R(3, 19)] : [R(3, 19)];
+      const fs = shuffle([p, q, ...others]), v = fs.reduce((a, b) => a * b, 1);
+      html += `<div>${fs.join(" · ")} = ${inp(v, "w")}</div>`;
+      sol.push(`${fs.join(" · ")}: Vertausche → (${p} · ${q}) · ${others.join(" · ")} = ${p * q} · ${others.join(" · ")} = <b>${fmt(v)}</b>`);
+    } else if (k === "sum") {
+      const target = L === 3 ? 1000 : 100, a = R(11, target - 11), c = target - a, b = R(11, L === 3 ? 999 : 99);
+      const arr = Math.random() < 0.5 ? [a, b, c] : [b, a, c], v = a + b + c;
+      html += `<div>${arr.join(" + ")} = ${inp(v, "w")}</div>`;
+      sol.push(`${a} + ${c} = ${target} zuerst, dann + ${b} → <b>${v}</b>`);
+    } else {
+      const d = R(4, 16), q = R(3, L === 3 ? 25 : 16), n = d * q;
+      html += `<div>${n} : ${d} = ${inp(q)}</div>`;
+      sol.push(`${n} : ${d} = <b>${q}</b>, denn ${q} · ${d} = ${n}`);
+    }
+  });
+  return { html: html + "</div>", solution: sol.join("<br>") };
+}
+
+function genDistr(L) {
+  if (Math.random() < 0.3) {
+    const c = R(3, 9), a = R(12, 79), b = R(11, 49);
+    const v = pick([
+      { q: `${c} · (${a} + ${b})`, ok: `${c} · ${a} + ${c} · ${b}`, w: [`${c} · ${a} + ${b}`, `${c} + ${a} · ${b}`, `${c} · ${a} · ${b}`], why: "Ausmultiplizieren: Jeder Summand in der Klammer wird mit " + c + " multipliziert." },
+      { q: `(${a} ${MINUS} ${b}) · ${c}`, ok: `${a} · ${c} ${MINUS} ${b} · ${c}`, w: [`${a} ${MINUS} ${b} · ${c}`, `${a} · ${c} ${MINUS} ${b}`, `${a} · ${c} + ${b} · ${c}`], why: "Ausmultiplizieren: Beide Zahlen in der Klammer werden mit " + c + " multipliziert, das Minus bleibt." },
+      { q: `${c} · ${a} + ${c} · ${b}`, ok: `${c} · (${a} + ${b})`, w: [`${c} · ${a} + ${b}`, `(${c} + ${a}) · ${b}`, `${c} + (${a} · ${b})`], why: "Ausklammern: Der gemeinsame Faktor " + c + " wird vor die Klammer geschrieben." },
+      { q: `${a} · ${c} ${MINUS} ${b} · ${c}`, ok: `(${a} ${MINUS} ${b}) · ${c}`, w: [`${a} ${MINUS} ${b} · ${c}`, `(${a} + ${b}) · ${c}`, `${a} · (${c} ${MINUS} ${b})`], why: "Ausklammern: Der gemeinsame Faktor " + c + " wird hinter die Klammer geschrieben." }
+    ]);
+    const opts = shuffle([v.ok, ...v.w]);
+    return { type: "mc", mono: true, html: `<div class="prompt">Welcher Term hat immer denselben Wert wie<br><span class="big">${v.q}</span> ?</div>`, options: opts, correct: opts.indexOf(v.ok), solution: v.why };
+  }
+  const kinds = shuffle(["sumRound", "difRound", "dist+", "dist-", "aus+", "aus-"]).slice(0, 3);
+  let html = '<div class="prompt">Überlege, ob sich durch Zusammenfassen (Ausklammern) oder Verteilen (Ausmultiplizieren) ein Vorteil ergibt. Berechne dann.</div><div class="eqs">', sol = [];
+  kinds.forEach(k => {
+    const c = R(3, 9);
+    let q, v, s;
+    if (k === "sumRound") { const t = 10 * R(3, 12), a = R(t / 2 + 1, t - 3), b = t - a; q = `(${a} + ${b}) · ${c}`; v = t * c; s = `= ${t} · ${c} = <b>${v}</b>`; }
+    if (k === "difRound") { const t = 10 * R(2, 9), b = R(11, 49), a = t + b; q = `(${a} ${MINUS} ${b}) · ${c}`; v = t * c; s = `= ${t} · ${c} = <b>${v}</b>`; }
+    if (k === "dist+") { const a = 10 * R(2, 9), b = R(2, 19); q = `${c} · (${b} + ${a})`; v = c * (a + b); s = `= ${c} · ${b} + ${c} · ${a} = ${c * b} + ${c * a} = <b>${v}</b>`; }
+    if (k === "dist-") { const a = 10 * R(3, 9), b = R(2, 9); q = `(${a} ${MINUS} ${b}) · ${c}`; v = c * (a - b); s = `= ${a} · ${c} ${MINUS} ${b} · ${c} = ${a * c} ${MINUS} ${b * c} = <b>${v}</b>`; }
+    if (k === "aus+") { const a = R(11, 89), b = 100 - a; q = `${c} · ${a} + ${c} · ${b}`; v = c * 100; s = `= ${c} · (${a} + ${b}) = ${c} · 100 = <b>${v}</b>`; }
+    if (k === "aus-") { const t = 10 * R(2, 9), b = R(11, 49), a = t + b; q = `${c} · ${a} ${MINUS} ${c} · ${b}`; v = c * t; s = `= ${c} · (${a} ${MINUS} ${b}) = ${c} · ${t} = <b>${v}</b>`; }
+    html += `<div>${q} = ${inp(v)}</div>`; sol.push(`${q} ${s}`);
+  });
+  return { html: html + "</div>", solution: sol.join("<br>") };
+}
+
+function genMulFactors(L) {
+  const noZero = d => { let s = ""; for (let i = 0; i < d; i++) s += R(1, 9); return Number(s); };
+  if (L === 1) return [R(100, 999), Math.random() < 0.5 ? R(2, 9) : noZero(2)];
+  if (L === 2) return [R(100, 999), noZero(pick([2, 3, 3]))];
+  return [R(1000, 9999), noZero(3)];
+}
+function genMul(L) {
+  const [a, b] = genMulFactors(L), p = a * b;
+  return { html: `<div class="prompt">Berechne schriftlich (rechne auf einem Blatt mit).<br><span class="big">${fmt(a)} · ${fmt(b)}</span></div>
+    <div class="row"><span class="big">=</span> ${inp(p, "w")}</div>`,
+    solution: `Schriftliche Rechnung:${mulGrid(a, b, null)}Ergebnis: <b>${fmt(p)}</b>` };
+}
+function genLueck(L) {
+  const [a, b] = genMulFactors(Math.max(L, 2));
+  const { rows, W } = mulRows(a, b), cand = [];
+  rows.forEach((row, ri) => { const start = row.end - row.s.length + 1; for (let k = 0; k < row.s.length; k++) if (/\d/.test(row.s[k])) cand.push(ri + "_" + (start + k)); });
+  const cnt = [0, 3, 4, 5][L];
+  const hidden = new Set(shuffle(cand).slice(0, cnt));
+  return {
+    html: `<div class="prompt">Finde die verloren gegangenen Ziffern wieder.</div>${mulGrid(a, b, hidden)}
+      <div class="muted">Jede Zeile unter der Aufgabe ist: erster Faktor · eine Ziffer des zweiten Faktors. Die unterste Zeile ist die Summe dieser Zeilen.</div>`,
+    check(area) {
+      const grid = rows.map(r => ({ ...r, ch: r.s.split("") }));
+      area.querySelectorAll(".dd").forEach(el => { const r = +el.dataset.r, c = +el.dataset.c, g = grid[r], start = g.end - g.s.length + 1; g.ch[c - start] = norm(el.value) || "x"; });
+      const str = g => g.ch.join("");
+      const head = str(grid[0]).split("·"), A = Number(head[0]), B = Number(head[1]);
+      let ok = !grid.some(g => g.ch.includes("x")) && head[1] && !/^0/.test(head[0]) && !/^0/.test(head[1]);
+      if (ok) { const bs = head[1]; for (let i = 0; i < bs.length; i++) if (Number(str(grid[1 + i])) !== A * Number(bs[i])) ok = false;
+        if (Number(str(grid[grid.length - 1])) !== A * B) ok = false; }
+      area.querySelectorAll(".dd").forEach(el => el.classList.add(ok || norm(el.value) === el.dataset.ans ? "ok" : "bad"));
+      return !!ok;
+    },
+    solution: `Vollständige Rechnung:${mulGrid(a, b, null)}`
+  };
+}
+function divSteps(N, d) {
+  const ds = String(N).split("").map(Number), out = [];
+  let cur = 0, started = false;
+  ds.forEach((dig, i) => {
+    cur = cur * 10 + dig;
+    if (!started && cur < d && i < ds.length - 1) return;
+    started = true;
+    const q = Math.floor(cur / d), pr = q * d, rest = cur - pr;
+    out.push(q === 0 ? `${cur} : ${d} = <b>0</b> ⚠️ passt nicht → <b>0</b> ins Ergebnis schreiben! Rest ${rest}`
+                     : `${cur} : ${d} = <b>${q}</b> (denn ${q} · ${d} = ${pr}), Rest ${rest}`);
+    cur = rest;
+  });
+  return out;
+}
+function genDiv(L) {
+  let d, N;
+  for (let t = 0; t < 200; t++) {
+    d = L === 1 ? R(2, 9) : L === 2 ? (Math.random() < 0.6 ? R(2, 9) : R(11, 19)) : R(11, 25);
+    const nd = L === 1 ? R(3, 4) : R(5, 6);
+    if (Math.random() < 0.5) { // Quotient mit Nullen
+      let qs = String(R(1, 9)); const qlen = Math.max(2, nd - digitsOf(d));
+      for (let i = 1; i < qlen; i++) qs += Math.random() < 0.45 ? "0" : R(1, 9);
+      N = Number(qs) * d + (Math.random() < 0.5 ? 0 : R(1, d - 1));
+    } else { // Dividend mit Nullen
+      let s = String(R(1, 9)); for (let i = 1; i < nd; i++) s += Math.random() < 0.4 ? "0" : R(0, 9); N = Number(s);
+    }
+    if (N > d * 10) break;
+  }
+  const q = Math.floor(N / d), r = N % d;
+  return { html: `<div class="prompt">Berechne schriftlich. Achte besonders darauf, dass du keinen Fehler bei den Nullen machst.<br><span class="big">${fmt(N)} : ${d}</span></div>
+      <div class="row"><span class="big">=</span> ${inp(q, "w")} <span class="big">Rest</span> ${inp(r)}</div>
+      <div class="muted">Geht die Division auf, trage beim Rest 0 ein.</div>`,
+    solution: `<div class="steps">${divSteps(N, d).join("<br>")}</div>Ergebnis: <b>${fmt(N)} : ${d} = ${fmt(q)} Rest ${r}</b><br>Probe: ${fmt(q)} · ${d} + ${r} = ${fmt(q * d + r)} ✔` };
+}
+
+function genTerme(L) {
+  const t = genTree(L === 1 ? 2 : L === 2 ? R(2, 3) : R(3, 4), L), v = ev(t);
+  return { html: `<div class="prompt">Berechne. Beachte die Vorfahrtsregeln.<br><span class="big">${termStr(t)}</span></div>
+      <div class="row"><span class="big">=</span> ${inp(v, "w")}</div>`,
+    solution: `<div class="steps">${termSteps(t).join("<br>= ")}</div>` };
+}
+function genBaum(L) {
+  const t = genTree(L === 1 ? 2 : L === 2 ? R(2, 3) : 3, L), d = termDistractors(t);
+  if (Math.random() < 0.45 && d.length >= 2) {
+    const opts = shuffle([termStr(t), ...d]);
+    return { type: "mc", mono: true, html: `<div class="prompt">„Übersetze“ den Rechenbaum: Welcher Rechenausdruck gehört dazu?</div>${renderTree(t, "empty")}`,
+      options: opts, correct: opts.indexOf(termStr(t)),
+      solution: `Richtig ist <b class="mono">${termStr(t)}</b><div class="steps">= ${termSteps(t).slice(1).join("<br>= ")}</div>` };
+  }
+  return { html: `<div class="prompt">Berechne mit dem Rechenbaum: Trage alle Zwischenergebnisse und das Endergebnis (ganz unten) ein.</div>${renderTree(t, "inputs")}`,
+    solution: `Rechenausdruck: <b class="mono">${termStr(t)}</b><div class="steps">= ${termSteps(t).slice(1).join("<br>= ")}</div>` };
+}
+
+const TEXTTERM = [
+  { g: () => ({ a: R(2, 20), b: R(2, 20), c: R(2, 9) }), t: x => `Multipliziere die Summe von ${x.a} und ${x.b} mit ${x.c}.`, ok: x => `(${x.a} + ${x.b}) · ${x.c}`, v: x => (x.a + x.b) * x.c,
+    w: x => [`${x.a} + ${x.b} · ${x.c}`, `${x.a} · ${x.b} + ${x.c}`, `(${x.a} + ${x.b}) : ${x.c}`] },
+  { g: () => { const b = R(2, 9), a = b * R(2, 9); return { a, b, c: a / b + R(1, 30) }; }, t: x => `Subtrahiere den Quotienten von ${x.a} und ${x.b} von ${x.c}.`, ok: x => `${x.c} ${MINUS} ${x.a} : ${x.b}`, v: x => x.c - x.a / x.b,
+    w: x => [`(${x.c} ${MINUS} ${x.a}) : ${x.b}`, `${x.a} : ${x.b} ${MINUS} ${x.c}`, `${x.c} ${MINUS} ${x.a} · ${x.b}`] },
+  { g: () => { const c = R(2, 9), b = R(2, 40); return { a: b + c * R(2, 15), b, c }; }, t: x => `Dividiere die Differenz von ${x.a} und ${x.b} durch ${x.c}.`, ok: x => `(${x.a} ${MINUS} ${x.b}) : ${x.c}`, v: x => (x.a - x.b) / x.c,
+    w: x => [`${x.a} ${MINUS} ${x.b} : ${x.c}`, `${x.c} : (${x.a} ${MINUS} ${x.b})`, `(${x.a} + ${x.b}) : ${x.c}`] },
+  { g: () => { const c = R(2, 20), b = c + R(2, 30); return { a: b - c + R(5, 50), b, c }; }, t: x => `Subtrahiere von ${x.a} die Differenz aus ${x.b} und ${x.c}.`, ok: x => `${x.a} ${MINUS} (${x.b} ${MINUS} ${x.c})`, v: x => x.a - (x.b - x.c),
+    w: x => [`${x.a} ${MINUS} ${x.b} ${MINUS} ${x.c}`, `(${x.b} ${MINUS} ${x.c}) ${MINUS} ${x.a}`, `${x.a} ${MINUS} (${x.b} + ${x.c})`] },
+  { g: () => { const b = R(2, 9), c = R(2, 9); return { a: (b + c) * R(2, 9), b, c }; }, t: x => `Dividiere ${x.a} durch die Summe von ${x.b} und ${x.c}.`, ok: x => `${x.a} : (${x.b} + ${x.c})`, v: x => x.a / (x.b + x.c),
+    w: x => [`${x.a} : ${x.b} + ${x.c}`, `(${x.b} + ${x.c}) : ${x.a}`, `${x.a} · (${x.b} + ${x.c})`] },
+  { g: () => { const c = R(2, 9); return { a: c * R(2, 6), b: R(2, 9), c }; }, t: x => `Dividiere das Produkt von ${x.a} und ${x.b} durch ${x.c}.`, ok: x => `${x.a} · ${x.b} : ${x.c}`, v: x => x.a * x.b / x.c,
+    w: x => [`${x.c} : (${x.a} · ${x.b})`, `${x.a} · ${x.b} ${MINUS} ${x.c}`, `(${x.a} + ${x.b}) : ${x.c}`] },
+  { g: () => { const b = R(2, 30); return { a: b + R(2, 40), b, c: R(2, 30) }; }, t: x => `Addiere ${x.c} zur Differenz von ${x.a} und ${x.b}.`, ok: x => `${x.a} ${MINUS} ${x.b} + ${x.c}`, v: x => x.a - x.b + x.c,
+    w: x => [`${x.a} ${MINUS} (${x.b} + ${x.c})`, `${x.a} + ${x.b} ${MINUS} ${x.c}`, `${x.c} · (${x.a} ${MINUS} ${x.b})`] },
+  { g: () => ({ a: R(2, 9), b: R(2, 20), c: R(2, 20) }), t: x => `Multipliziere ${x.a} mit der Summe von ${x.b} und ${x.c}.`, ok: x => `${x.a} · (${x.b} + ${x.c})`, v: x => x.a * (x.b + x.c),
+    w: x => [`${x.a} · ${x.b} + ${x.c}`, `${x.a} + ${x.b} · ${x.c}`, `${x.a} · ${x.b} · ${x.c}`] },
+  { g: () => { const c = R(2, 9); return { a: R(2, 40), b: c * R(2, 9), c }; }, t: x => `Addiere zu ${x.a} den Quotienten von ${x.b} und ${x.c}.`, ok: x => `${x.a} + ${x.b} : ${x.c}`, v: x => x.a + x.b / x.c,
+    w: x => [`(${x.a} + ${x.b}) : ${x.c}`, `${x.b} : ${x.c} ${MINUS} ${x.a}`, `${x.a} + ${x.c} : ${x.b}`] },
+  { g: () => { const b = R(2, 20); return { a: b + R(2, 15), b, c: R(2, 9) }; }, t: x => `Multipliziere die Differenz von ${x.a} und ${x.b} mit ${x.c}.`, ok: x => `(${x.a} ${MINUS} ${x.b}) · ${x.c}`, v: x => (x.a - x.b) * x.c,
+    w: x => [`${x.a} ${MINUS} ${x.b} · ${x.c}`, `${x.c} ${MINUS} ${x.a} · ${x.b}`, `(${x.a} + ${x.b}) · ${x.c}`] },
+  { g: () => { const b = R(2, 9), c = R(2, 9); return { a: b * c + R(2, 40), b, c }; }, t: x => `Subtrahiere das Produkt von ${x.b} und ${x.c} von ${x.a}.`, ok: x => `${x.a} ${MINUS} ${x.b} · ${x.c}`, v: x => x.a - x.b * x.c,
+    w: x => [`${x.b} · ${x.c} ${MINUS} ${x.a}`, `(${x.a} ${MINUS} ${x.b}) · ${x.c}`, `${x.a} ${MINUS} ${x.b} + ${x.c}`] }
+];
+const NAMES = { "+": ["Summand", "Summand", "Summe"], "-": ["Minuend", "Subtrahend", "Differenz"], "*": ["Faktor", "Faktor", "Produkt"], "/": ["Dividend", "Divisor", "Quotient"] };
+const ALLNAMES = ["Summand", "Summe", "Minuend", "Subtrahend", "Differenz", "Faktor", "Produkt", "Dividend", "Divisor", "Quotient"];
+const CONCEPTS = [
+  () => { const c = R(3, 9), a = R(12, 79), b = R(11, 49); return { q: `Wie heißt diese Umformung?<br><span class="big">${c} · (${a} + ${b}) = ${c} · ${a} + ${c} · ${b}</span>`, ok: "Ausmultiplizieren", w: ["Ausklammern", "Vertauschungsgesetz", "Verbindungsgesetz"], why: "Von der Klammer zur Summe ohne Klammer = ausmultiplizieren (der Faktor wird verteilt)." }; },
+  () => { const c = R(3, 9), b = R(11, 40), a = b + 10 * R(2, 8); return { q: `Wie heißt diese Umformung?<br><span class="big">${c} · ${a} ${MINUS} ${c} · ${b} = ${c} · (${a} ${MINUS} ${b})</span>`, ok: "Ausklammern", w: ["Ausmultiplizieren", "Vertauschungsgesetz", "Punkt vor Strich"], why: "Der gemeinsame Faktor wird vor die Klammer gezogen = ausklammern." }; },
+  () => ({ q: "Welches Gesetz steckt hinter <span class=\"mono\">a · (b + c) = a · b + a · c</span>?", ok: "Distributivgesetz (Verteilungsgesetz)", w: ["Kommutativgesetz (Vertauschungsgesetz)", "Assoziativgesetz (Verbindungsgesetz)", "Punkt-vor-Strich-Regel"], why: "Das Distributivgesetz (Verteilungsgesetz) erlaubt Ausmultiplizieren und Ausklammern." }),
+  () => { const a = pick([20, 25, 50]), x = R(3, 19), b = { 20: 5, 25: 4, 50: 2 }[a]; return { q: `Welches Rechengesetz wird hier benutzt?<br><span class="big">${a} · ${x} · ${b} = ${a} · ${b} · ${x}</span>`, ok: "Vertauschungsgesetz (Kommutativgesetz)", w: ["Verbindungsgesetz (Assoziativgesetz)", "Distributivgesetz", "Ausklammern"], why: "Die Faktoren werden vertauscht – beim Multiplizieren (und Addieren) darf man das." }; },
+  () => { const a = R(11, 60), b = R(11, 89), c = 100 - b; return { q: `Welches Rechengesetz wird hier benutzt?<br><span class="big">(${a} + ${b}) + ${c} = ${a} + (${b} + ${c})</span>`, ok: "Verbindungsgesetz (Assoziativgesetz)", w: ["Vertauschungsgesetz (Kommutativgesetz)", "Distributivgesetz", "Ausmultiplizieren"], why: "Die Reihenfolge bleibt gleich, nur die Klammer „verbindet“ anders." }; },
+  () => { const a = R(2, 20), b = R(2, 9), c = R(2, 9); return { q: `Was rechnest du bei <span class="big">${a} + ${b} · ${c}</span> zuerst?`, ok: `${b} · ${c}`, w: [`${a} + ${b}`, "egal, das Ergebnis ist gleich", `${a} + ${c}`], why: "Punkt vor Strich: Mal und Geteilt kommen vor Plus und Minus." }; },
+  () => { const a = R(30, 60), b = R(2, 20), c = R(2, 20); return { q: `Wie rechnest du <span class="big">${a} ${MINUS} ${b} + ${c}</span>?`, ok: "von links nach rechts", w: ["erst + dann " + MINUS, "von rechts nach links", "Punkt vor Strich"], why: `Kommen nur Strichrechnungen vor, rechnet man von links nach rechts: ${a} ${MINUS} ${b} = ${a - b}, dann + ${c} = ${a - b + c}.` }; }
+];
+function genBegriffe(L) {
+  const r = Math.random();
+  if (r < 0.35) {
+    let op, a, b, c;
+    for (;;) { op = pick(["+", "-", "*", "/"]);
+      if (op === "+") { a = R(12, 500); b = R(12, 500); c = a + b; }
+      if (op === "-") { a = R(100, 900); b = R(12, a - 10); c = a - b; }
+      if (op === "*") { a = R(3, 25); b = R(3, 25); c = a * b; }
+      if (op === "/") { b = R(3, 15); c = R(3, 25); a = b * c; }
+      if (new Set([a, b, c]).size === 3) break; }
+    const pos = R(0, 2), val = [a, b, c][pos], right = NAMES[op][pos];
+    const opts = shuffle([right, ...shuffle(ALLNAMES.filter(n => n !== right)).slice(0, 3)]);
+    return { type: "mc", html: `<div class="prompt"><span class="big">${a} ${sym(op)} ${b} = ${c}</span><br>Wie heißt die Zahl <b>${val}</b>?</div>`,
+      options: opts, correct: opts.indexOf(right), solution: `Bei ${({ "+": "der Addition", "-": "der Subtraktion", "*": "der Multiplikation", "/": "der Division" })[op]}: ${NAMES[op][0]} ${sym(op)} ${NAMES[op][1]} = ${NAMES[op][2]}.` };
+  }
+  if (r < 0.55) {
+    let c; do { c = pick(CONCEPTS)(); } while (new Set([c.ok, ...c.w]).size < 4);
+    const opts = shuffle([c.ok, ...c.w]);
+    return { type: "mc", html: `<div class="prompt">${c.q}</div>`, options: opts, correct: opts.indexOf(c.ok), solution: c.why };
+  }
+  const T = pick(TEXTTERM), x = T.g();
+  if (r < 0.8) {
+    const opts = shuffle([T.ok(x), ...T.w(x)]);
+    return { type: "mc", mono: true, html: `<div class="prompt">Welcher Rechenausdruck passt zum Text?<br><b>${T.t(x)}</b></div>`, options: opts, correct: opts.indexOf(T.ok(x)),
+      solution: `Richtig: <b class="mono">${T.ok(x)}</b> = ${T.v(x)}` };
+  }
+  return { html: `<div class="prompt">„Übersetze“ in einen Rechenausdruck und berechne ihn.<br><b>${T.t(x)}</b></div>
+      <div class="row">Ergebnis: ${inp(T.v(x))}</div>`, solution: `<span class="mono">${T.ok(x)} = <b>${T.v(x)}</b></span>` };
+}
+
+const isPow2 = n => n >= 1 && (n & (n - 1)) === 0;
+const isSq = n => Number.isInteger(Math.sqrt(n));
+function sumReps(n) { const out = []; for (let s = 1; s < n; s++) { let t = 0; for (let k = s; t < n; k++) { t += k; if (t === n && k > s) out.push(Array.from({ length: k - s + 1 }, (_, i) => s + i)); } } return out; }
+function genBesondere(L) {
+  const k = R(0, 6);
+  if (k === 0) { const b = R(2, L === 1 ? 12 : 20); return { html: `<div class="prompt">Berechne die Quadratzahl.</div><div class="eqs"><div>${b} · ${b} = ${inp(b * b)}</div></div>`, solution: `${b} · ${b} = <b>${b * b}</b> – das ist eine Quadratzahl.` }; }
+  if (k === 1) { const b = R(2, L === 1 ? 12 : 20); return { html: `<div class="prompt">Welche Zahl musst du mit sich selbst malnehmen, um die Quadratzahl ${b * b} zu erhalten?</div><div class="eqs"><div>□ · □ = ${b * b} &nbsp; □ = ${inp(b)}</div></div>`, solution: `<b>${b}</b> · ${b} = ${b * b}` }; }
+  if (k === 2) { const e = R(1, L === 1 ? 6 : 10); return { html: `<div class="prompt">Berechne die Zweierpotenz.</div><div class="eqs"><div>${Array(e).fill(2).join(" · ")} = ${inp(Math.pow(2, e))}</div></div>`, solution: `Immer verdoppeln: ${Array.from({ length: e }, (_, i) => Math.pow(2, i + 1)).join(", ")} → <b>${Math.pow(2, e)}</b>` }; }
+  if (k === 3) { const e = R(2, L === 1 ? 6 : 10); return { html: `<div class="prompt">Welche Zweierpotenz kommt nach <b>${Math.pow(2, e - 1)}</b>?</div><div class="eqs"><div>${inp(Math.pow(2, e))}</div></div>`, solution: `Zweierpotenzen entstehen durch Verdoppeln: ${Math.pow(2, e - 1)} · 2 = <b>${Math.pow(2, e)}</b>` }; }
+  if (k === 4) { const n = R(3, L === 1 ? 6 : 10), arr = Array.from({ length: n }, (_, i) => 2 * i + 1);
+    return { html: `<div class="prompt">Addiere die ungeraden Zahlen. Was fällt dir auf?<br><span class="big">${arr.join(" + ")}</span></div><div class="row"><span class="big">=</span> ${inp(n * n)}</div>`,
+      solution: `= <b>${n * n}</b> = ${n} · ${n}. Die Summe der ersten ${n} ungeraden Zahlen ist immer eine Quadratzahl!` }; }
+  if (k === 5) {
+    let n; const r = Math.random();
+    n = r < 0.3 ? Math.pow(2, R(2, 7)) : r < 0.6 ? Math.pow(R(2, 11), 2) : R(3, 130);
+    const props = [["Quadratzahl", isSq(n)], ["Zweierpotenz", isPow2(n)], ["Summenzahl", !isPow2(n)]];
+    const reps = sumReps(n);
+    return { type: "multi", html: `<div class="prompt">Welche Eigenschaften hat die Zahl <span class="big">${n}</span>? Kreuze <b>alle</b> passenden an (es kann auch keine passen).</div>`,
+      options: props.map(p => p[0]), correctSet: props.map(p => p[1]),
+      solution: `${n} ist ${isSq(n) ? `eine Quadratzahl (${Math.sqrt(n)} · ${Math.sqrt(n)})` : "keine Quadratzahl"}, ${isPow2(n) ? `eine Zweierpotenz (${Array(Math.log2(n)).fill(2).join(" · ")})` : "keine Zweierpotenz"} und ${reps.length ? `eine Summenzahl (z. B. ${reps[0].join(" + ")})` : "keine Summenzahl – Zweierpotenzen kann man nie als Summe aufeinanderfolgender Zahlen schreiben"}.` };
+  }
+  let n; do { n = R(9, L === 1 ? 30 : 60); } while (isPow2(n));
+  const reps = sumReps(n);
+  return { html: `<div class="prompt">Schreibe <b>${n}</b> als Summe von mindestens zwei <b>aufeinanderfolgenden</b> natürlichen Zahlen (z. B. 9 = 4 + 5).</div>
+      <div class="row"><span class="big">${n} =</span> <input class="inp" style="width:300px" data-sum="${n}" autocomplete="off" placeholder="z. B. 2 + 3 + 4"></div>`,
+    solution: `Alle Möglichkeiten: ${reps.map(r => r.join(" + ")).join(" &nbsp;|&nbsp; ")}` };
+}
+
+/* ================= Themenliste ================= */
+const TOPICS = [
+  { id: "kopf", g: 1, ic: "🧠", t: "Kopfrechnen", s: "fehlende Zahl bei Plus und Minus", gen: genKopf,
+    tip: "Nutze die <b>Umkehraufgabe</b>: Bei □ + 34 = 40 rechnest du 40 − 34. Bei □ − 26 = 59 rechnest du 59 + 26. Bei 72 − □ = 40 rechnest du 72 − 40." },
+  { id: "runden", g: 1, ic: "🎯", t: "Runden", s: "auf Zehner, Hunderter, Tausender – und: ist Runden sinnvoll?", gen: genRunden,
+    tip: "Schau auf die Ziffer <b>rechts neben</b> der Rundungsstelle: 0, 1, 2, 3, 4 → abrunden; 5, 6, 7, 8, 9 → aufrunden. Danach werden alle Stellen rechts davon zu 0.<br>Beispiel: 1 763 auf Zehner → Ziffer rechts ist 3 → 1 760. Achtung: 9 960 auf Hunderter → 10 000!" },
+  { id: "add", g: 1, ic: "➕", t: "Schriftlich addieren", s: "mit Übertrag und Überschlag", gen: genAdd,
+    tip: "Stellengerecht untereinander schreiben (Einer unter Einer …). Von <b>rechts nach links</b> rechnen, Übertrag klein in die nächste Spalte schreiben.<br><b>Überschlag (ÜS)</b> = grob gerundet rechnen, um das Ergebnis zu kontrollieren, z. B. 5 481 + 67 429 ≈ 5 000 + 67 000 = 72 000." },
+  { id: "sub", g: 1, ic: "➖", t: "Schriftlich subtrahieren", s: "auch mit zwei Subtrahenden", gen: genSub,
+    tip: "<b>Minuend − Subtrahend = Differenz.</b> Von rechts nach links ergänzen: „Von 8 bis 13 sind 5, Übertrag 1“.<br>Bei zwei Subtrahenden: Ziffern der Subtrahenden einer Spalte addieren und dann bis zur oberen Ziffer ergänzen – oder erst beide Subtrahenden addieren." },
+  { id: "mauerAdd", g: 1, ic: "🧱", t: "Rechenmauern Addition", s: "auch rückwärts rechnen", gen: genMauerAdd,
+    tip: "Oben steht die <b>Summe</b> der beiden Steine darunter. Fehlt unten ein Stein: oberer Stein − Nachbarstein." },
+  { id: "mauerSub", g: 1, ic: "🧱", t: "Rechenmauern Subtraktion", s: "größere minus kleinere Zahl", gen: genMauerSub,
+    tip: "Oben steht die <b>Differenz</b>: größere Zahl − kleinere Zahl. Fehlt unten ein Stein, probiere aus: Nachbar + oberer Stein oder Nachbar − oberer Stein – nur eins passt zu allen Steinen." },
+  { id: "vorteil", g: 1, ic: "⚡", t: "Rechenvorteile", s: "geschickt rechnen durch Vertauschen und Zusammenfassen", gen: genVorteil,
+    tip: "Suche Partner, die zusammen runde Zahlen ergeben: 2·5 = 10, 4·25 = 100, 8·125 = 1 000, 37 + 63 = 100. Beim Malnehmen und Plusrechnen darf man <b>vertauschen</b> (Vertauschungsgesetz) und anders <b>zusammenfassen</b> (Verbindungsgesetz).<br>Beim Teilen im Kopf hilft die Umkehraufgabe: 128 : 8 = 16, denn 16 · 8 = 128." },
+  { id: "mul", g: 1, ic: "✖️", t: "Schriftlich multiplizieren", s: "mehrstellige Zahlen", gen: genMul,
+    tip: "Den ersten Faktor nacheinander mit jeder Ziffer des zweiten Faktors malnehmen. Jede neue Zeile <b>eine Stelle weiter rechts</b> beginnen (sie endet unter der Ziffer, mit der du malnimmst). Zum Schluss alle Zeilen addieren." },
+  { id: "lueck", g: 1, ic: "🔍", t: "Ziffern-Detektiv", s: "verlorene Ziffern in Malaufgaben finden", gen: genLueck,
+    tip: "Die Zeilen sind: erster Faktor · 1. Ziffer, erster Faktor · 2. Ziffer, … Die letzte Zeile ist die Summe. Prüfe mit dem Einmaleins, welche Ziffer passt." },
+  { id: "div", g: 1, ic: "➗", t: "Schriftlich dividieren", s: "Nullen im Ergebnis, Rest", gen: genDiv,
+    tip: "Schritt für Schritt: Wie oft passt der Divisor hinein? Malnehmen, abziehen, nächste Ziffer herunterholen.<br>⚠️ <b>Nullen-Falle:</b> Passt der Divisor nach dem Herunterholen nicht hinein, schreibe eine <b>0</b> ins Ergebnis und hole die nächste Ziffer herunter. Probe: Ergebnis · Divisor + Rest = Dividend." },
+  { id: "terme", g: 1, ic: "🚦", t: "Vorfahrtsregeln", s: "Klammern, Punkt vor Strich", gen: genTerme,
+    tip: "<b>1. Klammern zuerst</b> (innere Klammer vor äußerer [ ]).<br><b>2. Punkt vor Strich:</b> · und : vor + und −.<br><b>3.</b> Sonst von <b>links nach rechts</b>." },
+  { id: "distr", g: 1, ic: "📦", t: "Ausmultiplizieren & Ausklammern", s: "Distributivgesetz", gen: genDistr,
+    tip: "<b>Ausmultiplizieren:</b> 7·(30 − 4) = 7·30 − 7·4 = 210 − 28 = 182.<br><b>Ausklammern:</b> 8·57 + 8·43 = 8·(57 + 43) = 8·100 = 800.<br>Beides heißt <b>Distributivgesetz</b> (Verteilungsgesetz). Wähle den Weg, der leichter ist!" },
+  { id: "baum", g: 1, ic: "🌳", t: "Rechenbäume", s: "Baum ↔ Rechenausdruck", gen: genBaum,
+    tip: "Im Rechenbaum stehen oben die Zahlen. An jedem Knoten wird gerechnet, das Ergebnis wandert nach unten. Ganz unten steht das Endergebnis.<br>Was im Baum <b>zuerst</b> gerechnet wird, aber im Term sonst später dran wäre, braucht eine <b>Klammer</b>." },
+  { id: "begriffe", g: 1, ic: "📖", t: "Fachbegriffe & Text → Term", s: "Summe, Differenz, Produkt, Quotient …", gen: genBegriffe,
+    tip: "<b>Summand + Summand = Summe</b><br><b>Minuend − Subtrahend = Differenz</b><br><b>Faktor · Faktor = Produkt</b><br><b>Dividend : Divisor = Quotient</b><br>„Multipliziere die Summe von 3 und 4 mit 7“ → (3 + 4) · 7 – die Summe muss in Klammern!" },
+  { id: "besondere", g: 2, ic: "⭐", t: "Besondere Zahlen", s: "Quadratzahlen, Zweierpotenzen, Summenzahlen", gen: genBesondere,
+    tip: "<b>Quadratzahlen:</b> 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225 … (eine Zahl mal sich selbst, z. B. 7 · 7 = 49)<br><b>Zweierpotenzen:</b> 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024 … (immer verdoppeln: 2 · 2 · 2 = 8)<br><b>Summenzahlen:</b> Zahlen, die man als Summe aufeinanderfolgender Zahlen schreiben kann, z. B. 9 = 4 + 5 = 2 + 3 + 4. Alle Zahlen sind Summenzahlen – <b>außer den Zweierpotenzen</b>!<br>Die Summe der ersten ungeraden Zahlen ist eine Quadratzahl: 1 + 3 + 5 = 9." }
+];
+const PROBE = { id: "probe", ic: "📝", t: "Probe-Klassenarbeit", tip: "Je eine Aufgabe aus jedem Thema – wie in der echten Klassenarbeit. Im 💡-Kasten steht jeweils der Tipp zum aktuellen Thema." };
+
+/* ================= Ablauf ================= */
+if (typeof document !== "undefined") {
+  const $ = id => document.getElementById(id);
+  const S = { topic: null, L: 2, i: 0, n: 10, ok: 0, wrong: [], answered: false, task: null, queue: [] };
+
+  function showHome() {
+    $("home").classList.remove("hidden"); $("quiz").classList.add("hidden"); $("result").classList.add("hidden"); $("homeBtn").classList.add("hidden");
+    const card = t => `<button class="topic" data-id="${t.id}"><span class="ic">${t.ic}</span><b>${t.t}</b><small>${t.s}</small></button>`;
+    $("topicsWrap").innerHTML =
+      `<h3>Rechnen mit natürlichen Zahlen (Buch S. 48–83)</h3><div class="topics">${TOPICS.filter(t => t.g === 1).map(card).join("")}</div>
+       <h3>Natürliche Zahlen erkunden (Buch S. 84 ff.)</h3><div class="topics">${TOPICS.filter(t => t.g === 2).map(card).join("")}</div>
+       <h3>Alles zusammen</h3><div class="topics"><button class="topic mix" data-id="probe"><span class="ic">📝</span><b>Probe-Klassenarbeit</b><small>${TOPICS.length} Aufgaben, je eine aus jedem Thema</small></button></div>`;
+    document.querySelectorAll(".topic").forEach(b => b.onclick = () => start(b.dataset.id));
+  }
+  function start(id) {
+    S.L = Number($("lvl").value); S.i = 0; S.ok = 0; S.wrong = [];
+    if (id === "probe") { S.topic = PROBE; S.queue = TOPICS.slice(); S.n = TOPICS.length; }
+    else { S.topic = TOPICS.find(t => t.id === id); S.queue = Array(10).fill(S.topic); S.n = 10; }
+    $("home").classList.add("hidden"); $("result").classList.add("hidden"); $("quiz").classList.remove("hidden"); $("homeBtn").classList.remove("hidden");
+    $("qTitle").textContent = S.topic.ic + " " + S.topic.t;
+    next();
+  }
+  function next() {
+    if (S.i >= S.n) return finish();
+    const tp = S.queue[S.i];
+    S.cur = tp; S.task = tp.gen(S.L); S.answered = false;
+    $("qTipText").innerHTML = (S.topic.id === "probe" ? `<b>${tp.ic} ${tp.t}:</b> ` : "") + tp.tip;
+    $("qTip").open = false;
+    $("qCount").textContent = `Aufgabe ${S.i + 1} von ${S.n}` + (S.topic.id === "probe" ? ` · ${tp.ic} ${tp.t}` : "");
+    $("qScore").textContent = `✔ ${S.ok} richtig`;
+    $("qBar").style.width = (100 * S.i / S.n) + "%";
+    $("qFb").innerHTML = "";
+    const T = S.task, area = $("qArea");
+    let h = T.html;
+    if (T.type === "mc") h += `<div class="opts">${T.options.map((o, i) => `<button class="opt ${T.mono ? "mono" : ""}" data-i="${i}">${o}</button>`).join("")}</div>`;
+    if (T.type === "multi") h += `<div class="opts">${T.options.map((o, i) => `<button class="opt" data-i="${i}">☐ ${o}</button>`).join("")}</div>`;
+    area.innerHTML = h;
+    $("checkBtn").classList.toggle("hidden", T.type === "mc"); $("nextBtn").classList.add("hidden");
+    if (T.type === "mc") area.querySelectorAll(".opt").forEach(b => b.onclick = () => answerMC(Number(b.dataset.i)));
+    if (T.type === "multi") area.querySelectorAll(".opt").forEach(b => b.onclick = () => { if (S.answered) return; b.classList.toggle("on"); b.textContent = (b.classList.contains("on") ? "☒ " : "☐ ") + T.options[b.dataset.i]; });
+    // Ergebnis-Ziffern von rechts nach links: Fokus springt automatisch nach links
+    area.querySelectorAll("input.dig").forEach(el => el.addEventListener("input", () => {
+      if (el.value.length >= 1) { const prev = el.closest("tr").querySelector(`input.dig[data-col="${Number(el.dataset.col) - 1}"]`); if (prev) prev.focus(); } }));
+    const digs = area.querySelectorAll("input.dig");
+    const first = digs.length ? digs[digs.length - 1] : area.querySelector("input.inp");
+    if (first) setTimeout(() => first.focus(), 30);
+  }
+  function feedback(ok) {
+    S.answered = true;
+    if (ok) S.ok++; else S.wrong.push({ topic: S.cur, html: S.task.solution });
+    const praise = pick(["Super! 🎉", "Richtig! 👍", "Klasse! ⭐", "Genau so! ✅", "Stark! 💪"]);
+    $("qFb").innerHTML = `<div class="fb ${ok ? "ok" : "bad"}"><b>${ok ? praise : "Noch nicht ganz – schau dir den Lösungsweg an:"}</b><div class="ex">${S.task.solution}</div></div>`;
+    $("checkBtn").classList.add("hidden"); $("nextBtn").classList.remove("hidden");
+    $("qScore").textContent = `✔ ${S.ok} richtig`;
+    setTimeout(() => $("nextBtn").focus(), 30);
+  }
+  function answerMC(i) {
+    if (S.answered) return;
+    const T = S.task;
+    $("qArea").querySelectorAll(".opt").forEach((b, j) => { b.disabled = true; if (j === T.correct) b.classList.add("ok"); else if (j === i) b.classList.add("bad"); });
+    feedback(i === T.correct);
+  }
+  function check() {
+    if (S.answered) return;
+    const T = S.task, area = $("qArea");
+    let ok = true;
+    if (T.type === "multi") {
+      area.querySelectorAll(".opt").forEach((b, j) => { const on = b.classList.contains("on"), should = T.correctSet[j];
+        b.disabled = true; b.classList.remove("on"); b.classList.add(on === should ? "ok" : "bad"); if (on !== should) ok = false; });
+      return feedback(ok);
+    }
+    const inputs = [...area.querySelectorAll("input.inp")];
+    if (inputs.some(el => el.value.trim() === "") && !confirm("Es sind noch Felder leer. Trotzdem prüfen?")) return;
+    if (T.check) ok = T.check(area);
+    else inputs.forEach(el => {
+      let good;
+      const v = norm(el.value);
+      if (el.dataset.us !== undefined) { // Überschlag: gerundete Zahl in der Nähe des Ergebnisses
+        const ex = Number(el.dataset.us), p = Number(el.dataset.p), n = Number(v);
+        good = v !== "" && !isNaN(n) && n % 10 === 0 && Math.abs(n - ex) <= Math.max(ex * 0.15, p);
+      } else if (el.dataset.sum !== undefined) { // Summenzahl-Darstellung
+        const parts = el.value.split("+").map(s => norm(s)).filter(s => s !== "").map(Number);
+        good = parts.length >= 2 && parts.every((x, i) => Number.isInteger(x) && x > 0 && (i === 0 || x === parts[i - 1] + 1)) && parts.reduce((a, b) => a + b, 0) === Number(el.dataset.sum);
+      } else good = v === el.dataset.ans;
+      el.classList.add(good ? "ok" : "bad"); if (!good) ok = false;
+    });
+    area.querySelectorAll("input").forEach(el => el.readOnly = true);
+    feedback(ok);
+  }
+  function finish() {
+    $("quiz").classList.add("hidden"); $("result").classList.remove("hidden");
+    const q = S.ok / S.n, emo = q === 1 ? "🏆" : q >= 0.8 ? "🌟" : q >= 0.6 ? "👍" : q >= 0.4 ? "💪" : "📚";
+    const msg = q === 1 ? "Perfekt! Alles richtig!" : q >= 0.8 ? "Sehr gut gemacht!" : q >= 0.6 ? "Gut – mit etwas Übung wird es noch besser." : "Übe dieses Thema noch ein paar Runden – die Zahlen sind jedes Mal neu.";
+    let h = `<div class="result-emoji">${emo}</div><h2>${S.ok} von ${S.n} richtig</h2><p>${msg}</p>`;
+    if (S.wrong.length) h += `<details><summary>Lösungswege der falschen Aufgaben ansehen (${S.wrong.length})</summary><table class="sol">${S.wrong.map(w => `<tr><th>${w.topic.ic} ${w.topic.t}</th><td>${w.html}</td></tr>`).join("")}</table></details>`;
+    if (S.topic.id === "probe" && S.wrong.length) h += `<p class="muted">Tipp: Übe die Themen mit Fehlern noch einmal einzeln.</p>`;
+    h += `<div class="row" style="margin-top:16px"><button class="primary" id="againBtn">🔁 Nochmal (neue Zahlen)</button><button id="backBtn">🏠 Zur Übersicht</button></div>`;
+    $("resultBox").innerHTML = h;
+    $("againBtn").onclick = () => start(S.topic.id); $("backBtn").onclick = showHome;
+  }
+  $("checkBtn").onclick = check; $("nextBtn").onclick = () => { S.i++; next(); }; $("homeBtn").onclick = showHome;
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || $("quiz").classList.contains("hidden")) return;
+    e.preventDefault();
+    if (S.answered) { S.i++; next(); } else if (S.task.type !== "mc") check();
+  });
+  showHome();
+}
+</script>
+</body>
+</html>

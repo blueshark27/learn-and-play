@@ -8,7 +8,7 @@
 <style>
   :root {
     --bg: #f6f7fb; --card: #fff; --text: #1f2937; --muted: #6b7280;
-    --erdkunde: #16a34a; --englisch: #2563eb; --uhr: #ea580c; --biologie: #9333ea;
+    --erdkunde: #16a34a; --englisch: #2563eb; --uhr: #ea580c; --biologie: #9333ea; --mathe: #dc2626;
     --radius: 18px;
   }
   @media (prefers-color-scheme: dark) {
@@ -33,6 +33,7 @@
   .englisch { --accent: var(--englisch); }
   .uhr      { --accent: var(--uhr); }
   .biologie { --accent: var(--biologie); }
+  .mathe    { --accent: var(--mathe); }
   .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   a.card {
     display: flex; gap: 1rem; align-items: flex-start;
@@ -58,6 +59,16 @@
 </header>
 
 <main>
+  <section class="mathe">
+    <h2>🧮 Mathe</h2>
+    <div class="grid">
+      <a class="card" href="mathe_klassenarbeit_2.html">
+        <span class="icon">📝</span>
+        <div><h3>Übungen zur 2. Klassenarbeit</h3><p>Schriftlich rechnen, Rechenmauern, Vorfahrtsregeln, Rechenbäume, besondere Zahlen – mit Probe-Klassenarbeit, jede Runde neue Zahlen.</p></div>
+      </a>
+    </div>
+  </section>
+
   <section class="erdkunde">
     <h2>🌍 Erdkunde</h2>
     <div class="grid">
